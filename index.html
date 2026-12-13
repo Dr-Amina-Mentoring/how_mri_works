@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How MRI works</title>
+<meta name="claude:search" content="An interactive explainer of magnetic resonance imaging for physics students, with live simulations of spin precession, RF excitation, relaxation, spin echoes, gradients, k-space, tissue contrast, gadolinium contrast agents, magnetic forces on materials, RF heating and metal artefacts. A step-by-step illustrated story explains the magnetic field B₀, the body's magnetisation M and the radio pulse B₁. It also explains the difference between T1 and T2 with an animation, and why MRI needs strong magnets. Readers drag sliders and tap images to watch the physics change, and a table explains which clothing materials are safe in the scanner. A switch offers three explanation levels: simple, medium and expert. Dark scanner-room hero with coral and blue plots, like an interactive textbook chapter.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f7,#0a1015);--card:light-dark(#ffffff,#111b22);--ink:light-dark(#0c1820,#e8eff2);--mut:light-dark(#53636e,#94a6b1);--line:light-dark(#d3dde2,#26363f);--a:light-dark(#d92b3a,#ff5f6b);--b:light-dark(#0670b3,#4cc0ff);--c:light-dark(#a96400,#ffbf47);--d:light-dark(#6a3fc8,#b89bff);--e:light-dark(#6b5236,#d8b88f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.08;margin:0 0 .5em}
+h2{font-size:clamp(26px,5vw,40px);font-weight:800}h3{font-size:19px;font-weight:700;margin-top:1.4em}
+p,li{max-width:70ch}a{color:var(--b)}sub,sup{line-height:0}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:64px}
+body[data-lv="1"] :is(.v2,.v3,.v23,.eq){display:none!important}body[data-lv="2"] :is(.v1,.v3){display:none!important}body[data-lv="3"] :is(.v1,.v2,.v12){display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body data-lv="1">
+
+<style>
+.hero{background:#081016;color:#e8eff2;color-scheme:dark;padding:28px 16px 20px}
+.wrap{max-width:1180px;margin:0 auto}
+.hero h1{font-size:clamp(34px,7vw,56px);font-weight:800;margin:0 0 10px}
+.hero p{color:#a9bac4;margin:0 0 6px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:14px}
+@media(min-width:860px){.hgrid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center}}
+canvas{display:block;width:100%;touch-action:manipulation}
+.ro{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px 16px;margin:12px 0}
+.ro div{border-top:2px solid var(--line);padding-top:6px}
+.ro b{display:block;font:700 22px/1.1 Archivo,sans-serif}
+.ro span{font-size:13px;color:var(--mut)}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 20px;margin-top:10px}
+.ctl label{display:block;font-size:14px;color:var(--mut)}
+.ctl output{float:right;color:var(--ink);font-weight:600}
+input[type=range]{width:100%;height:36px;accent-color:var(--a);margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button,select{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.go{background:var(--a);color:#fff;border-color:var(--a)}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--a)}
+</style>
+<header class="hero">
+ <div class="wrap">
+  <h1>How an MRI scanner works</h1>
+  <p class="v1">Your body is mostly water, and every water molecule contains hydrogen. Each hydrogen nucleus (a proton) behaves like a tiny spinning magnet. MRI uses a very strong magnet, radio waves and a computer to turn those tiny magnets into pictures, with no X-rays involved.</p>
+  <p class="v2">Protons in the water of your body act like tiny spinning bar magnets. MRI lines them up with a strong magnet, nudges them with radio waves, and listens to the radio signal they send back. Every step below runs live.</p>
+  <p class="v3">From a single precessing proton to a brain image, with every step running live. Written for someone who knows electromagnetism, quantum mechanics and Fourier transforms at bachelor level.</p>
+  <div class="row lvseg" role="group" aria-label="Explanation level"><button data-v="1" class="on">Simple</button><button data-v="2">Medium</button><button data-v="3">Expert</button></div>
+  <div class="hgrid">
+   <div class="sim" data-k="hero" id="heroBox"><canvas id="cHero" aria-label="A proton spin precessing about the main magnetic field"></canvas>
+    <label class="chk"><input type="checkbox" id="ens"> Show an ensemble of spins (population difference hugely exaggerated)</label></div>
+   <div>
+    <p class="v1">In the scanner's strong magnet, each proton wobbles around the field direction, like a spinning top leaning in gravity. The stronger the magnet, the faster the wobble: about 128 million turns per second in a 3 tesla scanner. That's the frequency of an FM radio station, which is why the scanner talks to your body with radio waves. Drag the slider.</p>
+ <p class="v2">In a field B₀ each proton precesses (wobbles like a top) at the Larmor frequency f = 42.58 MHz × B₀ in tesla. Only a tiny excess of protons, a few per million, point along the field. But there are so many protons that their sum, the net magnetisation M, is measurable.</p>
+ <p class="v3">A hydrogen nucleus carries spin ½ and a magnetic moment μ = γ<b>S</b>. In a field B₀ it precesses at the <b>Larmor frequency</b> ω₀ = γB₀, with γ/2π = 42.577 MHz/T. Drag the field and watch what changes: the frequency is in the radio band, and the energy splitting is a millionth of thermal energy, so only a few spins per million contribute.</p>
+    <div class="ctl" data-ids="b0"></div>
+    <div class="ro">
+     <div><b id="r_f0"></b><span>Larmor frequency f₀</span></div>
+     <div class="v23"><b id="r_dE"></b><span>Splitting ΔE = hf₀</span></div>
+     <div><b id="r_pol"></b><span>Excess spins per million at 37 °C</span></div>
+     <div class="v23"><b id="r_M0"></b><span>μ₀M₀ of water: the whole signal source</span></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.navin{display:flex;align-items:center;max-width:1180px;margin:0 auto;padding-left:8px}nav .scroll{flex:1;display:flex;gap:4px;padding:6px 10px;white-space:nowrap;scrollbar-width:none}.lvn{display:flex;gap:3px;flex:none}.lvn button{min-height:40px;padding:6px 10px;font-size:13px}.hero .lvseg button{font-size:16px;padding:10px 18px}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;font-weight:600;padding:10px 10px;border-radius:8px}
+nav a:hover{background:var(--line)}
+section{padding:44px 16px 20px}
+section>.wrap>p{color:var(--ink)}
+.sim{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:18px 0}
+.hero .sim{background:#0e1920;border-color:#22323c}
+.cap{font-size:14px;color:var(--mut);margin:8px 0 0}
+.eq{font-family:Archivo,sans-serif;font-size:18px;background:var(--card);border-left:3px solid var(--a);padding:8px 14px;margin:12px 0;overflow-x:auto;white-space:nowrap}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:860px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.imgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.imgs figure{margin:0}.imgs figcaption{font-size:13px;color:var(--mut);margin-top:4px}
+.imgs canvas{aspect-ratio:1;background:#000;border-radius:8px}
+.px canvas{image-rendering:pixelated}
+</style>
+<nav><div class="navin"><div class="lvseg lvn" role="group" aria-label="Explanation level"><button data-v="1" class="on">Simple</button><button data-v="2">Medium</button><button data-v="3">Expert</button></div><div class="scroll">
+ <a href="#pulse">The pulse, step by step</a><a href="#strong">Why so strong?</a><a href="#excite">Try the pulse</a><a href="#clocks">T1 vs T2</a><a href="#relax">Relaxation</a><a class="v23" href="#echo">Spin echo</a><a class="v23" href="#slice">Slice</a><a href="#encode">Encoding</a><a href="#kspace">k-space</a><a href="#contrast">Contrast</a><a href="#gado">Gadolinium</a><a href="#force">Magnetic force</a><a href="#heat">RF heating</a><a href="#artefact">Artefacts</a><a href="#wear">What to wear</a>
+</div></div></nav>
+
+<style>
+.keys{display:grid;gap:8px;margin:12px 0}
+.keys span{display:flex;gap:10px;align-items:baseline}
+.keys i{flex:none;width:22px;height:6px;border-radius:3px;transform:translateY(-3px)}
+.stepnav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.stepnav b{font:700 15px Inter,sans-serif;color:var(--mut)}
+#stTitle{font-size:22px;margin:14px 0 6px}
+#stText{font-size:17px}
+details{margin-top:6px}summary{cursor:pointer;font-weight:600;color:var(--b);min-height:44px;display:flex;align-items:center}
+</style>
+<section id="pulse"><div class="wrap">
+ <h2>What the pulse does, step by step</h2>
+ <p>Three arrows show up in every MRI explanation. Keep them apart and the rest follows:</p>
+ <div class="keys">
+  <span><i style="background:var(--b)"></i><span><b>B₀</b>: the scanner's magnetic field. Made by the big magnet, always on, never moves.</span></span>
+  <span><i style="background:var(--a)"></i><span><b>M</b>: your body's own tiny magnetism, the sum of billions of protons. This is what gets flipped.</span></span>
+  <span><i style="background:var(--d)"></i><span><b>B₁</b>: the radio pulse, a weak extra magnetic field from an antenna, switched on for about a thousandth of a second.</span></span>
+ </div>
+ <div class="sim" data-k="steps">
+  <div class="stepnav"><button id="stPrev">Back</button><b id="stNum"></b><button class="go" id="stNext">Next</button></div>
+  <h3 id="stTitle"></h3>
+  <canvas id="cSteps"></canvas>
+  <p id="stText"></p>
+  <details><summary>One step deeper</summary><p id="stDeep"></p></details>
+ </div>
+</div></section>
+
+<section id="strong"><div class="wrap">
+ <h2>Why MRI needs such a strong magnet</h2>
+ <p><b>The short answer: the signal is incredibly faint, and a stronger magnet makes it louder.</b></p>
+ <p>Body heat constantly jostles the proton needles, so nearly half point with B₀ and half against it, and they cancel. At 3 tesla only about <b>10 protons per million</b> are left over to form M, and everything MRI sees comes from that tiny excess. A stronger magnet wins more of this tug-of-war against heat: double the field, double the leftover protons.</p>
+ <p>A stronger field also makes the protons spin faster. Like a bicycle dynamo, a magnet spinning faster near a coil makes more voltage. So a stronger magnet helps twice. The signal must be heard over electrical noise, much of it coming from your own body, and a louder signal means finer detail, a faster scan or a cleaner image. Drag the slider and watch the picture.</p>
+ <div class="sim" data-k="mag">
+  <div class="two"><div class="imgs" style="grid-template-columns:minmax(0,1fr)"><canvas id="cMag" width="128" height="128"></canvas></div>
+  <div><div class="ctl" data-ids="bs"></div><div id="magBars" style="margin-top:12px"></div>
+   <div class="ro"><div><b id="r_ex"></b><span>Leftover protons per million (at body temperature)</span></div><div><b id="r_snr"></b><span>Picture clarity compared with 1.5 T</span></div></div></div></div>
+  <p class="cap">Same simulated brain at each field strength, with noise added in proportion. Clarity grows roughly in step with field strength (signal grows like B², body noise like B). Earth's field, 0.00005 T, would be hopeless.</p>
+ </div>
+ <p class="v23">Why not go even stronger? Cost and engineering, plus every hazard below grows with field: more pull on metal, more RF heating (the pulse frequency rises with B₀), and larger distortions near metal. Hospitals mostly use 1.5 T and 3 T, and 7 T scanners are mainly for research and specialised brain imaging.</p>
+ <p class="v1">Why not even stronger? Stronger magnets cost more, pull harder on metal, heat the body more with the radio pulse, and distort images more near metal. Most hospitals use 1.5 or 3 tesla as a balance.</p>
+</div></section>
+
+<section id="excite"><div class="wrap">
+ <h2>Try it yourself: tip M with a pulse</h2>
+ <p class="v1">Same picture as the steps above, now with controls. Blue B₀ is the scanner's field and never moves. Red M is your body's magnetism. Purple B₁ is the pulse, and it is only drawn while the pulse is on. Press Play and watch M tip. Set the angle to 90° to lay M on its side, or 180° to turn it upside down.</p>
+ <p class="v2">The protons' net magnetisation M points along the field. A radio pulse at the Larmor frequency works like pushes on a swing timed to its rhythm, and tips M away from the field. The tip angle depends on how strong and how long the pulse is. Seen from a frame that spins along with the protons, M simply rotates around the radio field. If the frequency is off, the tipping goes wrong: that's the "resonance" in MRI.</p>
+ <p class="v3">The net magnetisation <b>M</b> obeys d<b>M</b>/dt = γ<b>M</b>×<b>B</b>. A weak field B₁ rotating at the Larmor frequency looks static in a frame rotating with the spins, where B₀ seemingly disappears. In that frame <b>M</b> simply precesses about B₁, so a pulse of duration τ tips it by the <b>flip angle</b> α = γB₁τ. Off resonance, a residual field Δω/γ along z remains and the effective field tilts, which is why the RF frequency must match. This is the "resonance" in MRI.</p>
+ <div class="eq">B<sub>eff</sub> = (B₁, 0, Δω/γ) in the rotating frame &nbsp;·&nbsp; α = γB₁τ</div>
+ <div class="sim" data-k="exc">
+  <canvas id="cExc"></canvas>
+  <div class="ro"><div><b id="r_flip"></b><span>Achieved tip from z</span></div><div><b id="r_mxy"></b><span>|M<sub>xy</sub>| / M₀ (signal)</span></div><div class="v23"><b id="r_b1"></b><span>B₁ needed for 1 ms pulse</span></div><div class="v23"><b id="r_tilt"></b><span>B<sub>eff</sub> tilt from z</span></div></div>
+  <div class="ctl" data-ids="alpha,dfr"></div>
+  <div class="row"><button class="go" id="excPlay">Play pulse</button><label class="chk"><input type="checkbox" id="labf"> Show lab frame (adds precession, slowed down)</label></div>
+  <p class="cap v1">Move the off-resonance slider away from zero: when the radio frequency doesn't match the wobble, the arrow can't be tipped properly.</p>
+  <p class="cap v23">Try α = 180° (inversion), then add off-resonance: the tip falls short and wobbles. In the lab frame the same motion is a spiral, called nutation.</p>
+ </div>
+</div></section>
+
+<section id="clocks"><div class="wrap">
+ <h2>T1 and T2 are two clocks that run at the same time</h2>
+ <p>After the pulse has tipped M onto its side, two different things start happening at once. Each one has its own clock.</p>
+ <div class="keys">
+  <span><i style="background:var(--c)"></i><span><b>T2: the protons drift out of step, so the signal fades.</b> Right after the pulse they all spin together, like runners starting side by side. Some are slightly faster and some slower, so they spread out around the track. Spread out, their tiny magnets point different ways and cancel. M still exists, but it stops broadcasting.</span></span>
+  <span><i style="background:var(--b)"></i><span><b>T1: M stands back up along B₀.</b> At the same time the protons slowly give back the energy the pulse gave them, and M swings back to where it started. Until it has recovered, the next pulse has less to tip over.</span></span>
+ </div>
+ <div class="sim" data-k="clk">
+  <canvas id="cClk"></canvas>
+  <div class="row" id="tcPre"></div>
+  <div class="ro"><div><b id="r_tc"></b><span>Time since the pulse</span></div><div><b id="r_t12"></b><span>This tissue's clocks</span></div></div>
+  <p class="cap">Left: the runners seen from above, with the amber arrow showing how much they still agree (the signal). Right: M seen from the side, shrinking sideways (T2) and growing back up (T1). Slowed down, and slowest at the start so you can see the fast T2 fading; each loop covers four T1 periods.</p>
+ </div>
+ <h3>The differences in one glance</h3>
+ <table class="stack"><thead><tr><th></th><th>T2</th><th>T1</th></tr></thead><tbody>
+  <tr><td>What happens</td><td>Protons fall out of step, the signal fades</td><td>M stands back up along B₀</td></tr>
+  <tr><td>Speed in brain tissue</td><td>Fast: tens of milliseconds</td><td>Slow: about a second</td></tr>
+  <tr><td>Fluid (CSF)</td><td>About 2 s</td><td>About 4 s</td></tr>
+  <tr><td>On the picture</td><td>T2-weighted: fluid and swelling look bright</td><td>T1-weighted: fluid looks dark, fat bright</td></tr>
+ </tbody></table>
+ <p>The scanner chooses when to measure, and that decides which clock shows. Pulse quickly and fluid hasn't stood back up yet, so it's dark (T1-weighted). Wait before listening and fast-fading tissue has gone quiet while fluid still shines, so it's bright (T2-weighted). Many diseases contain extra water, which is why T2-weighted images are so useful.</p>
+</div></section>
+
+<section id="relax"><div class="wrap">
+ <h2>Relaxation in detail: the signal and its decay</h2>
+ <p class="v1">After the pulse, the tipped protons wobble together and broadcast a radio signal that the scanner's antenna picks up. It doesn't last, because two clocks run at once. The arrow slowly stands back up along the magnet (T1), and the protons drift out of step so their signal fades (T2). Water, fat and brain tissue run these clocks at different speeds, and that is what makes them look different in the picture. Tap a tissue to compare.</p>
+ <p class="v2">After a 90° pulse, M rotates in the transverse plane and induces a voltage in the receiver coil. This is the free induction decay (FID). Then the system relaxes: M<sub>z</sub> regrows with time constant T₁ (energy given back to the surroundings), and M<sub>xy</sub> decays with T₂ (protons losing phase with each other). Imperfections in the field make the signal fade even faster, with time constant T₂*. Fat relaxes quickly and free water like CSF slowly.</p>
+ <p class="v3">After a 90° pulse, M<sub>xy</sub> precesses and induces an EMF in a receive coil (Faraday's law). This is the free induction decay (FID). Two processes return the system to equilibrium, captured in the Bloch equations:</p>
+ <div class="eq">dM<sub>z</sub>/dt = (M₀ − M<sub>z</sub>)/T₁ &nbsp;·&nbsp; dM<sub>xy</sub>/dt = −M<sub>xy</sub>/T₂</div>
+ <p class="v3"><b>T₁</b> (spin–lattice) is energy exchange with the surroundings. It is fastest when molecular tumbling has spectral density near ω₀, so fat and mid-sized molecules relax quickly and free water slowly. <b>T₂</b> (spin–spin) is loss of phase coherence from fluctuating local fields; always T₂ ≤ T₁ in tissue. Static field inhomogeneities add extra dephasing R₂′, giving the observed decay 1/T₂* = 1/T₂ + R₂′.</p>
+ <div class="sim" data-k="rel">
+  <canvas id="cRel"></canvas>
+  <div class="row" id="relPre"></div>
+  <div class="ctl" data-ids="t1,t2,r2p,fo"></div>
+  <div class="ro"><div class="v23"><b id="r_t2s"></b><span>T₂* (what the FID shows)</span></div><div class="v23"><b id="r_ratio"></b><span>T₁ / T₂</span></div></div>
+  <p class="cap v1">Top: the blue curve is the arrow standing back up (T1) and the amber curve is the signal fading (T2). Bottom: the actual radio signal the scanner records.</p>
+  <p class="cap v23">Approximate tissue values at 1.5 T. Top: longitudinal recovery and transverse decay after a 90° pulse. Bottom: the FID as the receiver sees it, demodulated to a small offset frequency.</p>
+ </div>
+</div></section>
+
+<section id="echo" class="v23"><div class="wrap">
+ <h2>A 180° pulse undoes static dephasing</h2>
+ <p class="v2">Part of the fading isn't random. Protons sitting in a slightly stronger field spin faster and run ahead. A 180° pulse halfway through flips everyone around, so the fast ones end up behind by exactly as much as they were ahead, and all line up again at the echo time TE. Picture runners told to turn back at the same moment: they all arrive at the start together. Only the random T₂ loss can't be undone.</p>
+ <p class="v3">Spins in slightly different static fields fan out (the R₂′ part of T₂*). Hahn's trick is to apply a 180° pulse at TE/2, which mirrors every phase φ → −φ. The fast spins now lag behind by exactly as much as they were ahead, and all re-converge at TE: a <b>spin echo</b>. Only the truly random T₂ part cannot be undone, so echo heights trace e<sup>−TE/T₂</sup>. Think of runners of different speeds told to turn around at the same instant: they all arrive back at the start line together.</p>
+ <div class="sim" data-k="echo">
+  <canvas id="cEcho"></canvas>
+  <div class="ctl" data-ids="te,r2pe,t2e"></div>
+  <div class="row"><label class="chk"><input type="checkbox" id="use180" checked> Apply the 180° refocusing pulse</label></div>
+  <p class="cap">Top: transverse plane, one arrow per isochromat (coral faster, blue slower than average); the thick arrow is their sum. Bottom: signal |M<sub>xy</sub>|, with the dashed line showing the pure T₂ envelope.</p>
+ </div>
+</div></section>
+
+<section id="slice" class="v23"><div class="wrap">
+ <h2>Gradients turn frequency into position</h2>
+ <p class="v2">To know where the signal comes from, extra coils (gradients) make the field slightly stronger from head to feet. Each position then has its own frequency, and a radio pulse containing only a narrow band of frequencies excites just one thin slice. A steeper gradient or a narrower band gives a thinner slice. The pulse shape decides how sharp the slice edges are.</p>
+ <p class="v3">Gradient coils add a field that varies linearly: B<sub>z</sub> = B₀ + G·r. Now the Larmor frequency labels position, f(z) = f₀ + γ̄G<sub>z</sub>z, with γ̄ = γ/2π. An RF pulse with bandwidth Δf only excites spins whose frequency is inside the band, so it selects a slab of thickness Δz = Δf / (γ̄G). In the small-tip approximation the slice profile is the Fourier transform of the RF envelope. A sinc envelope therefore gives a near-rectangular slice, and a short hard pulse gives a sinc-shaped slice with side lobes.</p>
+ <div class="sim" data-k="slice">
+  <canvas id="cSlice"></canvas>
+  <div class="ro"><div><b id="r_dz"></b><span>Slice thickness Δz</span></div><div><b id="r_z0"></b><span>Slice centre</span></div><div><b id="r_tp"></b><span>Pulse duration</span></div></div>
+  <div class="ctl" data-ids="gz,bw,fc"></div>
+  <div class="row" id="shape"><button data-v="sinc" class="on">Sinc pulse</button><button data-v="rect">Hard (rectangular) pulse</button></div>
+ </div>
+</div></section>
+
+<section id="encode"><div class="wrap">
+ <h2>Frequency and phase encoding fill in the other two axes</h2>
+ <p class="v1">To find where each signal comes from, the scanner tilts the field from left to right while it listens. Protons on the left now sing a low note and those on the right a high note, all at once, like a chord. The computer splits the chord into its notes (a Fourier transform), and so learns how much water sits at each position. Tap the squares to place water and watch.</p>
+ <p class="v2">With a readout gradient on, each position x precesses at its own frequency, so the recorded signal is a sum of frequencies. A Fourier transform splits it into its components, which map one-to-one onto positions. Tap the cells to place water.</p>
+ <p class="v3">Within the slice, a <b>readout gradient</b> G<sub>x</sub> is switched on while the signal is recorded. Water at position x then sings at its own frequency, and the receiver hears the sum of all of them. A Fourier transform of that one recording separates the frequencies, and so the positions. Tap the cells to place water.</p>
+ <div class="sim" data-k="fenc"><canvas id="cFenc"></canvas>
+  <p class="cap">Top: spins along x precess at frequencies proportional to x. Middle: the recorded signal (solid real, dashed imaginary part). Bottom: its Fourier transform recovers where the water is.</p></div>
+ <p class="v2">For the second direction, a short gradient pulse before each readout gives each row a different phase twist. The scan repeats with a different twist each time, and a second Fourier transform recovers the vertical position.</p>
+ <p class="v3">The y direction can't use frequency too, because frequency only maps one axis at a time. Instead, a short <b>phase-encode</b> gradient pulse before each readout leaves a phase twist φ(y) = 2π·n·y/FOV. The scan is repeated N times with n = −N/2 … N/2−1, and a second Fourier transform along that index recovers y.</p>
+ <div class="sim v23" data-k="penc"><canvas id="cPenc"></canvas><div class="ctl" data-ids="pn"></div>
+  <p class="cap">The spins' phase after phase-encode step n. The shading is the real part each row contributes. Each step measures the overlap of the object with one of these stripe patterns.</p></div>
+</div></section>
+
+<section id="kspace"><div class="wrap">
+ <h2>The scanner measures the Fourier transform of the image</h2>
+ <p class="v1">A single radio measurement doesn't record one pixel. It records how much the whole image resembles one particular pattern of stripes. The scanner collects many of these measurements (together called k-space), and the computer adds the stripes back up into the picture. Measurements near the centre are broad stripes that give overall brightness, and those near the edges are fine stripes that give sharp detail. Press Acquire to watch the image build up, try Centre only and Edges only, and tap the k-space square to see one stripe pattern.</p>
+ <p class="v2">The measured signal is the 2-D Fourier transform of the image, collected one line at a time. This data space is called k-space. Each point stands for a stripe pattern of a certain fineness and direction. The centre holds contrast and coarse shapes, and the edges hold fine detail. Skipping or corrupting lines produces typical artefacts. Tap k-space to see a single pattern.</p>
+ <p class="v3">With gradients on, the demodulated signal is</p>
+ <div class="eq">s(t) = ∫ ρ(<b>r</b>) e<sup>−i2π <b>k</b>(t)·<b>r</b></sup> d<b>r</b>, &nbsp; <b>k</b>(t) = γ̄ ∫₀ᵗ <b>G</b>(t′) dt′</div>
+ <p class="v3">So each sample is one point of the 2-D Fourier transform of the proton density map. This is <b>k-space</b>, and the gradients steer you through it. The centre holds contrast and coarse shapes, the edges hold sharp detail. The spacing Δk sets the field of view (FOV = 1/Δk) and the extent k<sub>max</sub> sets the resolution. Breaking these rules produces the classic artefacts. Tap any point in k-space to see the stripe pattern it encodes.</p>
+ <div class="sim px" data-k="ks">
+  <div class="row" id="kPh"><button data-v="sl" class="on">Shepp–Logan</button><button data-v="brain">Brain</button><button data-v="txt">Letters</button></div>
+  <div class="imgs" style="margin-top:10px">
+   <figure><canvas id="kImg" width="128" height="128"></canvas><figcaption>Object ρ(x, y)</figcaption></figure>
+   <figure><canvas id="kK" width="128" height="128"></canvas><figcaption>k-space, log |S(k)| (tap me)</figcaption></figure>
+   <figure><canvas id="kRec" width="128" height="128"></canvas><figcaption id="kRecCap">Reconstruction (inverse FFT)</figcaption></figure>
+   <figure><canvas id="kB" width="128" height="128"></canvas><figcaption id="kBCap">Basis pattern of the tapped k point</figcaption></figure>
+  </div>
+  <div class="row" id="kMode"><button data-v="full" class="on">Full</button><button data-v="low">Centre only</button><button data-v="high">Edges only</button><button data-v="skip">Every 2nd line</button><button class="v23" data-v="partial">Partial Fourier</button><button class="v23" data-v="motion">Motion</button><button class="v23" data-v="spike">Spike</button></div>
+  <div class="ctl" data-ids="kpar"></div>
+  <div class="row"><button class="go" id="kAcq">Acquire line by line</button><select id="kOrd" aria-label="Acquisition order"><option value="lin">Top to bottom</option><option value="co">Centre outwards</option></select></div>
+  <p class="cap" id="kNote"></p>
+ </div>
+</div></section>
+
+<section id="contrast"><div class="wrap">
+ <h2>Timing decides which tissue looks bright</h2>
+ <p class="v1">The scanner can choose when to listen. Repeat the pulses quickly and listen soon after each one (T1-weighted), and tissues with a fast T1 clock, like fat, look bright while fluid looks dark: good for anatomy. Wait longer before listening (T2-weighted), and water-rich tissue like fluid and swelling looks bright: good for spotting disease. Tap the presets to see the same brain look completely different.</p>
+ <p class="v2">The signal depends on proton density and on two timing choices: the repetition time TR between pulses and the echo time TE when the signal is read. Short TR and short TE give T₁-weighting (fat bright, fluid dark). Long TR and long TE give T₂-weighting (fluid and oedema bright). An extra inversion pulse can switch off one tissue completely: FLAIR darkens the fluid around the brain so lesions stand out.</p>
+ <p class="v3">The same anatomy can be made to look completely different by choosing the repetition time TR and echo time TE. For a spin echo,</p>
+ <div class="eq">S ∝ PD · (1 − e<sup>−TR/T₁</sup>) · e<sup>−TE/T₂</sup></div>
+ <p class="v3">Short TR leaves slow-T₁ tissue (fluid) unrecovered and dark: <b>T₁-weighting</b>. Long TE lets short-T₂ tissue decay: <b>T₂-weighting</b>, where fluid and oedema are bright. Long TR with short TE leaves mostly proton density. An inversion pulse first (M<sub>z</sub> → −M₀) lets you null one tissue at TI = T₁ ln 2. FLAIR nulls CSF this way, and STIR nulls fat.</p>
+ <div class="sim" data-k="con">
+  <div class="two">
+   <div><div class="imgs" style="grid-template-columns:minmax(0,1fr)"><canvas id="cCon" width="128" height="128"></canvas></div><div id="conBars" style="margin-top:10px"></div></div>
+   <div><canvas id="cConPlot"></canvas></div>
+  </div>
+  <div class="row v23" id="seq"><button data-v="se" class="on">Spin echo</button><button data-v="ir">Inversion recovery</button></div>
+  <div class="row" id="conPre"></div>
+  <div class="ctl" data-ids="tr,tec,ti"></div>
+  <p class="cap">Synthetic axial brain slice with small white-matter lesions, using approximate 1.5 T relaxation times and a little Rician noise. The right panel shows each tissue's M<sub>z</sub> recovering up to TR, then M<sub>xy</sub> decaying to TE.</p>
+ </div>
+</div></section>
+
+<style>
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:13px;margin:3px 0}
+.bar i{display:block;height:14px;border-radius:3px}
+.bar em{font-style:normal;text-align:right;color:var(--mut)}
+</style>
+<section id="gado"><div class="wrap">
+ <h2>Gadolinium is injected to light up leaky or vascular tissue</h2>
+ <p class="v1">Sometimes a contrast product containing gadolinium is injected into a vein. Gadolinium is strongly magnetic, so it speeds up the T1 clock of the water around it, and those places look brighter on the scan. In a healthy brain a protective barrier (the blood–brain barrier) keeps it inside the blood vessels. Where that barrier is damaged, as in tumours, inflammation or some MS lesions, it leaks out and the area lights up. That's why doctors inject it: to reveal problems that would otherwise be invisible. Slide the time to watch it spread.</p>
+ <p class="v2">Gadolinium (Gd³⁺) has seven unpaired electrons, which makes it strongly magnetic. Water molecules that briefly touch it relax much faster, so T₁ shortens in proportion to the local concentration and those regions brighten on T₁-weighted scans. The blood–brain barrier normally keeps it in the vessels. Where the barrier is broken (tumour, inflammation, active MS) it leaks into the tissue, which then enhances.</p>
+ <p class="v3">Contrast agents are not seen directly. A gadolinium ion Gd³⁺ has seven unpaired 4f electrons (S = 7/2) and a slow electron-spin relaxation. Its huge fluctuating dipole field relaxes the water protons that bind to it briefly and swap with bulk water millions of times a second. The effect is linear in concentration:</p>
+ <div class="eq">1/T₁ = 1/T₁,₀ + r₁·[Gd] &nbsp;·&nbsp; 1/T₂ = 1/T₂,₀ + r₂·[Gd]</div>
+ <p class="v3">where r₁ ≈ 3–6 mM⁻¹s⁻¹ for common agents. On a T₁-weighted scan, wherever the agent goes turns bright. In the brain the intact <b>blood–brain barrier</b> keeps it inside vessels, so healthy brain barely changes. Tumours, inflammation, infection, active MS plaques and fresh infarcts have a broken barrier, and the agent leaks into their extracellular space. That is why it is injected: to show activity and vascularity that unenhanced images can't, and for angiography and perfusion maps. It is given only when the question needs it.</p>
+ <div class="sim" data-k="gad">
+  <div class="imgs"><figure><canvas id="cGad0" width="128" height="128"></canvas><figcaption>T₁-weighted, before</figcaption></figure><figure><canvas id="cGad1" width="128" height="128"></canvas><figcaption id="gadCap">After injection</figcaption></figure></div>
+  <canvas id="cGadPlot" style="margin-top:12px"></canvas>
+  <div class="ro"><div><b id="r_cp"></b><span>Plasma [Gd]</span></div><div><b id="r_t1r"></b><span>T₁ of tumour rim (was 1100 ms)</span></div><div><b id="r_t1w"></b><span>T₁ of normal white matter (was 600 ms)</span></div></div>
+  <div class="row" id="dose"><button data-v=".05">Half dose</button><button data-v=".1" class="on">Standard 0.1 mmol/kg</button><button data-v=".2">Double</button></div>
+  <div class="ctl" data-ids="gt,r1"></div>
+  <p class="cap">Model: bi-exponential plasma curve (Weinmann) and a Tofts leakage model with illustrative parameters. The tumour has a leaky rim, a necrotic centre that fills slowly, and surrounding oedema. The bright dot at the top is the superior sagittal sinus, a large vein.</p>
+ </div>
+ <h3>Is it safe?</h3>
+ <p>Free Gd³⁺ is toxic, so it is always tightly bound in a chelate and leaves the body through the kidneys, mostly within a day. Allergic-type reactions are rare and usually mild. In severe kidney failure, older <i>linear</i> chelates were linked to nephrogenic systemic fibrosis, which is why kidney function is checked and more stable <i>macrocyclic</i> agents are now preferred. Trace gadolinium can be retained in the brain after repeated doses. No harm has been shown, but in 2017 the EU restricted several linear agents as a precaution.</p>
+</div></section>
+
+<section id="force"><div class="wrap">
+ <h2>Why trousers are fine and a hairpin is not</h2>
+ <p class="v1">The scanner's magnet is always on. It pulls on iron and steel (a hairpin, keys, an underwire), and the pull gets violently stronger near the opening of the tunnel, enough to turn them into flying objects. Most materials are only extremely weakly magnetic: your body, water, cotton, wool, polyester, copper and brass. The magnet's effect on them is far smaller than their own weight. Pick a material and move it closer to the magnet.</p>
+ <p class="v2">Force only arises where the field changes with position, which is strongest near the tunnel entrance. Cotton, polyester, water, copper and brass are diamagnetic: very weakly pushed away, far less than their weight. Titanium and aluminium are weakly attracted, which is still harmless. Iron, nickel and steel are ferromagnetic: they magnetise strongly and are pulled with many times their own weight. The pendulum below is how implants are tested.</p>
+ <p class="v3">A uniform field exerts no net force on a magnetic dipole, only a torque. Translational force needs a <b>field gradient</b>, which is strongest near the bore entrance. For a small object of volume V and magnetisation M along B,</p>
+ <div class="eq">F = V · M · ∂B/∂z, &nbsp; M ≈ χB/μ₀ (weak materials), &nbsp; M → M<sub>sat</sub> (ferromagnets)</div>
+ <p class="v3">Textiles, water, copper and brass are <b>diamagnetic</b> with |χ| ≈ 10⁻⁵, so the force is a fraction of a percent of their weight, and slightly repulsive. Titanium and aluminium are weakly paramagnetic, which is still harmless. Iron, nickel and ordinary steel are <b>ferromagnetic</b>: χ is in the thousands and they saturate at under a tesla, so the force becomes tens to hundreds of times their weight. This is the "projectile effect". Elongated ferromagnetic objects also feel strong torques, even at the centre where the gradient vanishes. The pendulum below is the standard deflection test (ASTM F2052): deflection under 45° means the pull is smaller than gravity.</p>
+ <div class="sim" data-k="force">
+  <canvas id="cForce"></canvas>
+  <div class="row"><select id="mat" aria-label="Material"></select><select id="fB" aria-label="Field strength"><option value="1.5">1.5 T</option><option value="3" selected>3 T</option><option value="7">7 T</option></select></div>
+  <div class="ctl" data-ids="zf"></div>
+  <div class="ro"><div><b id="r_B"></b><span>Field B at object</span></div><div><b id="r_dB"></b><span>Spatial gradient ∂B/∂z</span></div><div><b id="r_FW"></b><span>Magnetic force ÷ weight</span></div><div><b id="r_ang"></b><span>Pendulum deflection</span></div></div>
+  <p id="r_verd" style="font-weight:600"></p>
+  <canvas id="cForcePlot"></canvas>
+  <p class="cap">Model of an actively shielded magnet's axial field (bore entrance around 80 cm). Real fringe fields differ by make, but the peak spatial gradient of a few T/m is typical. The lower plot is the force ratio along the axis on a log scale, dashed where the object is repelled.</p>
+ </div>
+</div></section>
+
+<section id="heat"><div class="wrap">
+ <h2>The RF field heats conductors, not magnets</h2>
+ <p class="v1">The radio pulses also create small electric currents in anything that conducts electricity. In your body these are spread out and only warm you slightly. Metal wires, metallic fibres in clothing, or a loop of skin (hands clasped, legs touching) can focus that current into one small spot and cause a burn. That's why you're asked not to cross your legs or join your hands, and why clothes with silver or metallic threads must come off. Wires of a certain length heat the most, like an antenna tuned to the scanner.</p>
+ <p class="v2">The radio field induces electric fields: a conducting loop picks up a voltage proportional to frequency × field × area (Faraday's law). Your body is a poor conductor, so heating is spread out and the scanner limits it. The danger comes when a conductor concentrates it: metallic fibres, wires, or skin-to-skin loops. A straight wire heats most when its length is about half the radio wavelength inside tissue, roughly 15 cm at 3 T.</p>
+ <p class="v3">The second hazard has nothing to do with being magnetic. The RF transmit field B₁ (64 MHz at 1.5 T, 128 MHz at 3 T) induces electric fields. Faraday's law gives an EMF of ωB₁A around any conducting loop. Normal heating of tissue is limited by the scanner's SAR (specific absorption rate) limits. The danger is concentration: conductive fibres, wires or a closed loop of skin (hands clasped, calves touching) can channel current through a tiny contact point and cause a burn. A straight conductor in tissue behaves like an antenna and is worst near resonance, when its length is about half the RF wavelength <i>in tissue</i>. Tissue's permittivity ε<sub>r</sub> ≈ 60–70 shortens that wavelength about eightfold.</p>
+ <div class="sim" data-k="rf">
+  <canvas id="cRF"></canvas>
+  <div class="row" id="rfB"><button data-v="0">1.5 T</button><button data-v="1" class="on">3 T</button><button data-v="2">7 T</button></div>
+  <div class="ctl" data-ids="wl,ld,b1"></div>
+  <div class="ro"><div><b id="r_lam"></b><span>RF wavelength in tissue</span></div><div><b id="r_res"></b><span>Resonant length ≈ λ/2</span></div><div class="v23"><b id="r_emf"></b><span>EMF around the loop (peak)</span></div></div>
+  <p class="cap">Relative heating at a wire's tip versus its length (a damped-dipole resonance, Q ≈ 2.5). The loop EMF is the open-circuit value. A body loop is lossy, but the current crowds into the smallest contact point. That's why staff place pads between your legs and ask you not to clasp your hands.</p>
+ </div>
+</div></section>
+
+<section id="artefact"><div class="wrap">
+ <h2>Metal also distorts the image</h2>
+ <p class="v1">Even metal that is safe, like titanium, bends the magnetic field around it. The scanner works out position from frequency, so a bent field puts the signal in the wrong place, leaving black holes and bright smears. Cotton does nothing, and steel wipes out a large area. Pick a material to compare.</p>
+ <p class="v2">Any material more or less magnetic than tissue distorts the field nearby. Since position is read from frequency, the signal shifts along the readout direction, giving dark voids beside bright pile-ups. A higher readout bandwidth shrinks the shift, and gradient-echo scans also lose signal near metal.</p>
+ <p class="v3">Even a harmless implant changes the local field. A sphere of susceptibility difference Δχ in field B₀ adds a dipole pattern, ΔB = (Δχ B₀/3)(a/r)³(3cos²θ − 1). Since position is encoded as frequency, a frequency error γ̄ΔB displaces signal along the readout by γ̄ΔB/BW<sub>pixel</sub> pixels. The result is signal voids next to bright pile-ups. Gradient echoes also lose signal to intra-voxel dephasing, because they have no 180° refocusing. Higher bandwidth shrinks the shift, and textiles (Δχ ≈ 0) do nothing.</p>
+ <div class="sim" data-k="art">
+  <div class="two"><div class="imgs" style="grid-template-columns:minmax(0,1fr)"><canvas id="cArt" width="128" height="128"></canvas></div>
+  <div>
+   <div class="row"><select id="artMat" aria-label="Material"></select><select id="artB" aria-label="Field"><option value="1.5">1.5 T</option><option value="3" selected>3 T</option><option value="7">7 T</option></select></div>
+   <div class="row v23" id="artSeq"><button data-v="se" class="on">Spin echo</button><button data-v="gre">Gradient echo (TE 10 ms)</button></div>
+   <div class="ctl" data-ids="ad,bwp"></div>
+   <div class="ro v23"><div><b id="r_ppm"></b><span>Max field offset at surface</span></div><div><b id="r_sh"></b><span>Readout shift at twice the radius</span></div></div>
+  </div></div>
+  <p class="cap">A sphere in a grid phantom of water, field of view 20 cm, 128 pixels, B₀ vertical and readout horizontal. Steel wipes out centimetres around a few-millimetre object, which is why a stray hairpin or bra hook can ruin a spine scan.</p>
+ </div>
+</div></section>
+
+<style>
+table{border-collapse:collapse;width:100%;margin:14px 0;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+th{font-size:13px;color:var(--mut);font-weight:600}
+.ok{color:var(--b);font-weight:700}.no{color:var(--a);font-weight:700}.mid{color:var(--c);font-weight:700}
+footer{padding:30px 16px 50px;color:var(--mut);font-size:14px}
+</style>
+<section id="wear"><div class="wrap">
+ <h2>What you can wear into the scanner</h2>
+ <p class="v1">So plain trousers made of cotton, wool, linen, polyester or nylon are fine. The magnet doesn't pull them, they don't conduct electricity, and they don't spoil the picture. The trouble is hidden metal: buttons, zips, underwires, hooks, and sportswear with silver or copper fibres. Many hospitals simply give everyone a gown so they don't have to check every seam.</p>
+ <p class="v23">Putting the three hazards together answers the question. Plain trousers made of cotton, linen, wool, polyester or nylon are <b>diamagnetic</b> (no meaningful pull), <b>electrical insulators</b> (no induced currents) and have nearly zero Δχ (no artefact). Physically they are as harmless as your skin. What matters is the <i>metal and conductive fibre</i> hidden in clothing, which is why many departments hand everyone a gown rather than inspect every seam, label and pocket.</p>
+ <table class="stack">
+  <thead><tr><th>Item</th><th>Magnetic pull</th><th>RF heating</th><th>Image artefact</th><th>Verdict</th></tr></thead>
+  <tbody>
+   <tr><td>Cotton, linen, wool trousers or T-shirt, no metal</td><td>None (diamagnetic)</td><td>None (insulator)</td><td>None</td><td class="ok">Fine</td></tr>
+   <tr><td>Polyester, nylon, elastane, fleece, no metallic fibres</td><td>None</td><td>None, but thick synthetics trap heat</td><td>None</td><td class="ok">Fine</td></tr>
+   <tr><td>Jeans button, rivets, zip</td><td>Usually small (brass, plated alloys); some contain steel</td><td>Possible if inside the transmit coil</td><td>Void if near the imaged region</td><td class="mid">Often removed or swapped for a gown</td></tr>
+   <tr><td>Sportswear with silver or copper "anti-odour" fibres</td><td>Negligible</td><td>Real burn risk: woven conductor</td><td>Some</td><td class="no">Remove</td></tr>
+   <tr><td>Metallic thread, sequins, glitter, lamé</td><td>Can be ferrous</td><td>Yes</td><td>Yes</td><td class="no">Remove</td></tr>
+   <tr><td>Underwire bra, hooks, hair clips, magnetic closures</td><td>Often steel: strong</td><td>Yes</td><td>Large void</td><td class="no">Remove</td></tr>
+   <tr><td>Smart or heated clothing, watches, hearing aids</td><td>Yes</td><td>Yes, and electronics fail</td><td>Yes</td><td class="no">Remove</td></tr>
+   <tr><td>Medication patches with a foil backing</td><td>No</td><td>Burn risk</td><td>Small</td><td class="no">Ask the staff, usually removed</td></tr>
+   <tr><td>Tattoos and permanent make-up</td><td>Iron-oxide pigment, tiny amount</td><td>Occasional warmth or tingling</td><td>Rarely</td><td class="mid">Usually fine; tell the staff</td></tr>
+  </tbody>
+ </table>
+ <h3>Why might staff let you keep clothes on for a head scan?</h3>
+ <p>Distance matters. During a head scan your head sits in the middle of the magnet. Trouser buttons are far outside the region where the radio pulse is strong, and image distortion from metal stays local, so it can't reach the brain images. Most buttons and rivets are brass or copper alloys that the magnet barely pulls. Practice varies between centres, though: many ask everyone to remove bras with underwires, or simply give a gown, because that is simpler and safer. You can always ask to remove anything you're unsure about.</p>
+ <h3>What if you felt a tug?</h3>
+ <p>A pull on clothing as you slide in means it contains magnetic metal, usually the steel wire in a bra. The pull is strongest at the tunnel entrance, where the field changes most sharply. Held against your body, a small wire can't fly anywhere, so the tug itself is usually harmless, but it should have been removed. Afterwards, check the skin where the metal sat for redness, blisters or soreness, since RF burns can take a few hours to show. If you find a mark, or felt heat during the scan, see a doctor and tell the imaging centre.</p>
+ <p>Implants are a separate question, answered by the screening form, not by physics in general: many are labelled "MR Conditional" for specific field strengths and SAR. Metal workers may be X-rayed first to rule out steel fragments in the eye.</p>
+</div></section>
+<footer><div class="wrap">Simulations use simplified models with illustrative parameters, for understanding the physics rather than for clinical or safety decisions. Always follow the MRI department's screening.</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const PI=Math.PI,G=42.577478e6,GAM=2.6752e8,MU0=4e-7*PI,HB=1.054572e-34,HP=6.62607e-34,KB=1.380649e-23;
+/* colours */
+const C={},CH={},pr=document.createElement('i'),pr2=document.createElement('i');pr.hidden=pr2.hidden=true;document.body.append(pr);$('heroBox').append(pr2);
+function cols(){for(const k of ['ink','mut','line','a','b','c','d','e','card','bg']){pr.style.color=`var(--${k})`;C[k]=getComputedStyle(pr).color;pr2.style.color=`var(--${k})`;CH[k]=getComputedStyle(pr2).color}}
+cols();
+/* helpers */
+function setup(c,h){const d=devicePixelRatio||1,w=c.clientWidth||320;c.style.height=h+'px';const W=Math.round(w*d),H=Math.round(h*d);if(c.width!==W||c.height!==H){c.width=W;c.height=H}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);x.lineCap='round';x.lineJoin='round';return [x,w,h]}
+function arrow(x,x0,y0,x1,y1,col,lw=2.5){const a=Math.atan2(y1-y0,x1-x0),L=Math.hypot(x1-x0,y1-y0);if(L<1)return;const hl=Math.min(11,L*.45);x.strokeStyle=x.fillStyle=col;x.lineWidth=lw;x.beginPath();x.moveTo(x0,y0);x.lineTo(x1-hl*.6*Math.cos(a),y1-hl*.6*Math.sin(a));x.stroke();x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-hl*Math.cos(a-.42),y1-hl*Math.sin(a-.42));x.lineTo(x1-hl*Math.cos(a+.42),y1-hl*Math.sin(a+.42));x.closePath();x.fill()}
+const AZ=-.6,EL=.33;
+function P(v,cx,cy,R){const X=v[0]*Math.cos(AZ)-v[1]*Math.sin(AZ),Y=v[0]*Math.sin(AZ)+v[1]*Math.cos(AZ);return [cx+R*X,cy-R*(v[2]*Math.cos(EL)+Y*Math.sin(EL))]}
+function sphere(x,cx,cy,R,K,lab){x.lineWidth=1;x.strokeStyle=K.line;x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();x.beginPath();for(let i=0;i<=72;i++){const t=i/72*2*PI,[a,b]=P([Math.cos(t),Math.sin(t),0],cx,cy,R);i?x.lineTo(a,b):x.moveTo(a,b)}x.stroke();x.font='13px Inter,sans-serif';[[1.2,0,0],[0,1.2,0],[0,0,1.22]].forEach((v,i)=>{const [a,b]=P(v,cx,cy,R);x.strokeStyle=K.mut;x.beginPath();x.moveTo(cx,cy);x.lineTo(a,b);x.stroke();x.fillStyle=K.mut;x.fillText(lab[i],a+4,b+4)})}
+function arr3(x,v,cx,cy,R,col,lw){const [a,b]=P(v,cx,cy,R);arrow(x,cx,cy,a,b,col,lw)}
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';const sup=n=>(n<0?'⁻':'')+String(Math.abs(n)).split('').map(d=>SUP[d]).join('');
+function axes(x,L,T,W,H,X0,X1,Y0,Y1,K,o={}){
+ const fx=v=>L+(v-X0)/(X1-X0)*W,fy=o.log?v=>T+H-(Math.log10(Math.max(Math.abs(v),1e-30))-Y0)/(Y1-Y0)*H:v=>T+H-(v-Y0)/(Y1-Y0)*H;
+ x.strokeStyle=K.line;x.lineWidth=1;x.strokeRect(L+.5,T+.5,W,H);
+ if(o.log){x.setLineDash([2,4]);for(let e=Math.ceil(Y0);e<=Y1;e++){const y=fy(10**e);x.beginPath();x.moveTo(L,y);x.lineTo(L+W,y);x.stroke()}x.setLineDash([])}
+ if(o.zero&&Y0<0&&Y1>0){x.beginPath();x.moveTo(L,fy(0));x.lineTo(L+W,fy(0));x.stroke()}
+ x.fillStyle=K.mut;x.font='12px Inter,sans-serif';const f=o.f||(v=>String(+(+v).toPrecision(3)));
+ x.textAlign='left';x.fillText(f(X0),L,T+H+14);x.textAlign='right';x.fillText(f(X1),L+W,T+H+14);
+ if(o.xl){x.textAlign='center';x.fillText(o.xl,L+W/2,T+H+14)}
+ x.textAlign='right';x.fillText(o.log?'10'+sup(Y1):f(Y1),L-4,T+10);x.fillText(o.log?'10'+sup(Y0):f(Y0),L-4,T+H);
+ x.textAlign='left';if(o.yl)x.fillText(o.yl,L+6,T+15);
+ return [fx,fy]}
+function line(x,xs,ys,fx,fy,col,lw=2,dash){x.strokeStyle=col;x.lineWidth=lw;x.setLineDash(dash||[]);x.beginPath();let st=0;xs.forEach((v,i)=>{const px=fx(v),py=fy(ys[i]);if(!isFinite(py)){st=0;return}st?x.lineTo(px,py):x.moveTo(px,py);st=1});x.stroke();x.setLineDash([])}
+function vline(x,X,T,H,col,lab){x.strokeStyle=col;x.lineWidth=1.5;x.setLineDash([4,4]);x.beginPath();x.moveTo(X,T);x.lineTo(X,T+H);x.stroke();x.setLineDash([]);if(lab){x.fillStyle=col;x.font='600 12px Inter,sans-serif';x.textAlign='left';x.fillText(lab,X+4,T+28)}}
+function leg(x,items,L,T){x.font='12px Inter,sans-serif';x.textAlign='left';let X=L;const mw=x.canvas.clientWidth-6;for(const [t,c] of items){if(X+x.measureText(t).width+16>mw&&X>L){X=L;T+=15}x.fillStyle=c;x.fillRect(X,T-8,12,3);x.fillText(t,X+16,T-3);X+=x.measureText(t).width+30}}
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const gau=()=>Math.sqrt(-2*Math.log(rnd()+1e-12))*Math.cos(2*PI*rnd());
+function put(cv,arr,N,M,max){const x=cv.getContext('2d'),im=x.createImageData(N,M||N);let mx=max;if(!mx){mx=0;for(const v of arr)if(v>mx)mx=v}for(let i=0;i<arr.length;i++){const g=Math.max(0,Math.min(255,arr[i]/mx*255));im.data[4*i]=im.data[4*i+1]=im.data[4*i+2]=g;im.data[4*i+3]=255}x.putImageData(im,0,0)}
+const fmtF=f=>f>=1e6?(f/1e6).toFixed(1)+' MHz':f>=1e3?(f/1e3).toFixed(1)+' kHz':f.toFixed(0)+' Hz';
+const sci=(v,d=2)=>{if(v===0)return '0';const e=Math.floor(Math.log10(Math.abs(v)));return (v/10**e).toFixed(d-1)+'×10'+sup(e)};
+
+/* sliders */
+const SL={
+ b0:['Main field B₀',0.2,7,0.1,3,v=>(+v).toFixed(1)+' T'],
+ alpha:['Target flip angle α',0,180,1,90,v=>v+'°'],
+ dfr:['RF off-resonance Δf',-3,3,0.05,0,v=>(+v).toFixed(2)+' kHz'],
+ t1:['T₁',50,4000,10,950,v=>v+' ms'],t2:['T₂',10,2000,5,100,v=>v+' ms'],
+ r2p:['Inhomogeneity R₂′',0,100,1,15,v=>v+' s⁻¹'],fo:['FID offset frequency',0,100,1,30,v=>v+' Hz'],
+ te:['Echo time TE',20,200,2,80,v=>v+' ms'],r2pe:['Static-field spread R₂′',5,80,1,30,v=>v+' s⁻¹'],t2e:['T₂',40,400,5,150,v=>v+' ms'],
+ gz:['Slice gradient G',2,40,1,10,v=>v+' mT/m'],bw:['RF bandwidth Δf',200,5000,50,1000,v=>v+' Hz'],fc:['RF centre offset',-20,20,0.1,0,v=>(+v).toFixed(1)+' kHz'],
+ pn:['Phase-encode step n',-8,7,1,1,v=>v],
+ kpar:['Strength',1,64,1,16,v=>v],
+ tr:['Repetition time TR',0,1000,1,349,v=>Math.round(trv(v))+' ms'],tec:['Echo time TE',5,250,1,15,v=>v+' ms'],ti:['Inversion time TI',50,3000,10,700,v=>v+' ms'],
+ gt:['Time after injection',0,30,0.5,3,v=>(+v).toFixed(1)+' min'],r1:['Relaxivity r₁',3,10,0.1,5,v=>(+v).toFixed(1)+' mM⁻¹s⁻¹'],
+ zf:['Distance from isocentre',0,300,1,110,v=>v+' cm'],
+ wl:['Wire length',1,60,0.5,15,v=>v+' cm'],ld:['Body-loop diameter',5,40,1,25,v=>v+' cm'],b1:['RF field B₁',0.5,6,0.1,2.5,v=>(+v).toFixed(1)+' µT'],
+ ad:['Object diameter',2,20,1,6,v=>v+' mm'],bs:['Magnet strength',0.1,7,0.1,3,v=>(+v).toFixed(1)+' T'],
+ bwp:['Readout bandwidth',100,1000,10,250,v=>v+' Hz/pixel']
+};
+function trv(s){return 100*100**(s/1000)}
+function trs(t){return Math.round(1000*Math.log(t/100)/Math.log(100))}
+const LVC={r2p:'v23',fo:'v23',ti:'v23',r1:'v23',ld:'v23',b1:'v23',bwp:'v23'};
+for(const box of document.querySelectorAll('.ctl')){box.innerHTML=box.dataset.ids.split(',').map(id=>{const [n,a,b,st,v]=SL[id];return `<label for="${id}" class="${LVC[id]||''}">${n} <output id="o_${id}"></output><input type="range" id="${id}" min="${a}" max="${b}" step="${st}" value="${v}"></label>`}).join('')}
+const upd=id=>{$('o_'+id).textContent=SL[id][5]($(id).value)};
+Object.keys(SL).forEach(upd);
+function seg(id,fn){const el=$(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(o=>o.classList.toggle('on',o===b));fn(b.dataset.v)})}
+const segv=id=>$(id).querySelector('.on').dataset.v;
+
+const S={};
+
+/* HERO */
+let hT=0;const ensA=[];for(let i=0;i<48;i++)ensA.push({up:i<29,ph:i*2.39996});
+function heroRO(){const B=+$('b0').value,f=G*B,dE=HP*f,kT=KB*310,P_=Math.tanh(dE/(2*kT)),M0=6.69e28*GAM*HB/2*P_;
+ $('r_f0').textContent=(f/1e6).toFixed(1)+' MHz';$('r_dE').textContent=(dE/1.602e-19*1e6).toFixed(2)+' µeV';$('r_pol').textContent=(P_*1e6).toFixed(1);$('r_M0').textContent=(MU0*M0*1e9).toFixed(1)+' nT'}
+S.hero={anim:1,draw(dt){hT+=dt;const B=+$('b0').value,[x,w,h]=setup($('cHero'),310),K=CH,R=Math.min(w*.3,112),cx=w*.56,cy=h*.56,ph=hT*.9*B;
+ sphere(x,cx,cy,R,K,['x','y','z']);
+ const bx=Math.max(26,cx-R*1.85);arrow(x,bx,cy+R*.95,bx,cy-R*1.1,K.b,4);x.fillStyle=K.b;x.font='600 14px Inter,sans-serif';x.textAlign='left';x.fillText('B₀',bx+8,cy-R*1.0);
+ if(!$('ens').checked){const th=.62;x.strokeStyle=K.mut;x.setLineDash([3,4]);x.lineWidth=1;x.beginPath();for(let i=0;i<=60;i++){const t=i/60*2*PI,[a,b]=P([Math.sin(th)*Math.cos(t),Math.sin(th)*Math.sin(t),Math.cos(th)],cx,cy,R);i?x.lineTo(a,b):x.moveTo(a,b)}x.stroke();x.setLineDash([]);
+  arr3(x,[Math.sin(th)*Math.cos(ph),Math.sin(th)*Math.sin(ph),Math.cos(th)],cx,cy,R,K.a,4);x.fillStyle=K.a;x.fillText('μ',...P([Math.sin(th)*Math.cos(ph)*1.15,Math.sin(th)*Math.sin(ph)*1.15,Math.cos(th)*1.15],cx,cy,R))}
+ else{for(const e of ensA){const th=e.up?.955:PI-.955,p=e.ph+ph;x.globalAlpha=.55;arr3(x,[Math.sin(th)*Math.cos(p),Math.sin(th)*Math.sin(p),Math.cos(th)],cx,cy,R*.9,e.up?K.a:K.c,1.5)}x.globalAlpha=1;
+  arr3(x,[0,0,.62],cx,cy,R,K.ink,5);x.fillStyle=K.ink;x.fillText('net M',...P([.12,0,.66],cx,cy,R));
+  x.font='12px Inter,sans-serif';x.fillStyle=K.mut;x.fillText('coral: parallel · amber: antiparallel',8,h-8)}
+}};
+
+/* EXCITATION */
+const rot=(v,n,a)=>{const c=Math.cos(a),s=Math.sin(a),d=v[0]*n[0]+v[1]*n[1]+v[2]*n[2];return [v[0]*c+(n[1]*v[2]-n[2]*v[1])*s+n[0]*d*(1-c),v[1]*c+(n[2]*v[0]-n[0]*v[2])*s+n[1]*d*(1-c),v[2]*c+(n[0]*v[1]-n[1]*v[0])*s+n[2]*d*(1-c)]};
+const rz=(v,p)=>[v[0]*Math.cos(p)-v[1]*Math.sin(p),v[0]*Math.sin(p)+v[1]*Math.cos(p),v[2]];
+const E={M:[0,0,1],p:0,lab:0,tr:[[[0,0,1],0]]};
+function excStart(){E.M=[0,0,1];E.p=0;E.lab=0;E.tr=[[[0,0,1],0]]}
+$('excPlay').onclick=excStart;
+S.exc={anim:1,draw(dt){const a=+$('alpha').value*PI/180,df=+$('dfr').value,lab=$('labf').checked,tau=1e-3,w1=a/tau,dw=2*PI*df*1e3,W=Math.hypot(w1,dw)||1,n=[w1/W,0,dw/W];
+ if(E.p<1){const st=Math.min(dt/3,1-E.p);for(let i=0;i<20;i++)E.M=rot(E.M,n,-W*st*tau/20);E.p+=st;E.lab+=st*2*PI*5;E.tr.push([E.M,E.lab])}
+ else if(lab){E.lab+=dt*2*PI*.35;E.tr.push([E.M,E.lab])}
+ if(E.tr.length>700)E.tr.shift();
+ const [x,w,h]=setup($('cExc'),320),K=C,R=Math.min(w*.3,110),cx=w/2,cy=h*.6;
+ sphere(x,cx,cy,R,K,lab?['x','y','z']:['x′','y′','z′']);
+ x.strokeStyle=K.c;x.lineWidth=1.5;x.globalAlpha=.8;x.beginPath();E.tr.forEach(([m,p],i)=>{const [u,v]=P(lab?rz(m,p):m,cx,cy,R);i?x.lineTo(u,v):x.moveTo(u,v)});x.stroke();x.globalAlpha=1;
+ const lv1=document.body.dataset.lv==='1';x.font='600 13px Inter,sans-serif';arr3(x,[0,0,1.42],cx,cy,R,K.b,3);x.fillStyle=K.b;x.fillText('B₀ (scanner)',...P([.08,0,1.48],cx,cy,R));
+ if(E.p<1){const b1=lab?rz([1.08,0,0],E.lab):[1.08,0,0];arr3(x,b1,cx,cy,R,K.d,3);x.fillStyle=K.d;x.fillText('B₁ (pulse)',...P(b1.map(v=>v*1.12),cx,cy,R))}
+ if(!lab&&!lv1){arr3(x,[n[0]*1.1,0,n[2]*1.1],cx,cy,R,K.c,2);x.fillStyle=K.c;x.fillText('B_eff',...P([n[0]*1.18,0,n[2]*1.18+.05],cx,cy,R))}
+ const m=lab?rz(E.M,E.lab):E.M;arr3(x,m,cx,cy,R,K.a,4);x.fillStyle=K.a;x.font='600 14px Inter,sans-serif';x.fillText('M',...P(m.map(v=>v*1.12),cx,cy,R));
+ x.fillStyle=K.mut;x.font='12px Inter,sans-serif';x.textAlign='left';x.fillText(E.p<1?'pulse on…':'pulse finished',8,16);
+ $('r_flip').textContent=(Math.acos(Math.max(-1,Math.min(1,E.M[2])))*180/PI).toFixed(0)+'°';$('r_mxy').textContent=Math.hypot(E.M[0],E.M[1]).toFixed(2);$('r_b1').textContent=(a/(GAM*tau)*1e6).toFixed(2)+' µT';$('r_tilt').textContent=(Math.atan2(w1,dw)*180/PI).toFixed(0)+'°'}};
+['alpha','dfr'].forEach(i=>$(i).addEventListener('input',excStart));
+
+/* RELAXATION */
+const TP={WM:[600,80],GM:[950,100],CSF:[4000,2000],Fat:[260,80],Blood:[1400,180]};
+$('relPre').innerHTML=Object.keys(TP).map(k=>`<button data-v="${k}">${k}</button>`).join('');
+$('relPre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const [a,c]=TP[b.dataset.v];$('t1').value=a;$('t2').value=c;upd('t1');upd('t2');S.rel.draw()});
+S.rel={draw(){let T1=+$('t1').value,T2=+$('t2').value;if(T2>T1){T2=T1;$('t2').value=T2;upd('t2')}const R2p=+$('r2p').value,fo=+$('fo').value,T2s=1/(1/T2+R2p/1000);
+ $('r_t2s').textContent=T2s.toFixed(0)+' ms';$('r_ratio').textContent=(T1/T2).toFixed(1);
+ const [x,w,h]=setup($('cRel'),380),K=C,L=40,Wd=w-L-10;
+ const tm=Math.max(300,Math.min(5000,5*T1)),ts=[],a=[],b=[];for(let i=0;i<=300;i++){const t=tm*i/300;ts.push(t);a.push(1-Math.exp(-t/T1));b.push(Math.exp(-t/T2))}
+ let [fx,fy]=axes(x,L,22,Wd,130,0,tm,0,1,K,{xl:'time after 90° (ms)'});line(x,ts,a,fx,fy,K.b,2.5);line(x,ts,b,fx,fy,K.c,2.5);leg(x,[['M_z / M₀',K.b],['|M_xy| / M₀',K.c]],L,16);
+ const t2m=Math.min(400,Math.max(30,6*T2s)),ts2=[],s=[],e1=[],e2=[];for(let i=0;i<=900;i++){const t=t2m*i/900;ts2.push(t);const env=Math.exp(-t/T2s);s.push(env*Math.cos(2*PI*fo*t/1000));e1.push(Math.exp(-t/T2));e2.push(env)}
+ [fx,fy]=axes(x,L,215,Wd,135,0,t2m,-1,1,K,{xl:'time (ms)',zero:1});line(x,ts2,s,fx,fy,K.a,1.5);line(x,ts2,e1,fx,fy,K.mut,1.5,[5,4]);line(x,ts2,e2,fx,fy,K.c,1.5);
+ leg(x,[['FID',K.a],['e^(−t/T₂*)',K.c],['e^(−t/T₂)',K.mut]],L,209)}};
+
+/* SPIN ECHO */
+const NE=36;const EC={t:0,hold:0};
+S.echo={anim:1,draw(dt){const TE=+$('te').value,R2p=+$('r2pe').value,T2=+$('t2e').value,use=$('use180').checked,tend=1.5*TE;
+ if(EC.hold>0){EC.hold-=dt;if(EC.hold<=0)EC.t=0}else{EC.t+=dt*tend/7;if(EC.t>=tend){EC.t=tend;EC.hold=1.2}}
+ const t=EC.t/1000,te=TE/1000,teff=tt=>(use&&tt>te/2)?tt-te:tt;
+ const [x,w,h]=setup($('cEcho'),400),K=C,R=Math.min(80,w*.25),cx=w/2,cy=100,amp=Math.exp(-t/(T2/1000));
+ x.strokeStyle=K.line;x.lineWidth=1;x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();x.fillStyle=K.mut;x.font='12px Inter,sans-serif';x.textAlign='left';x.fillText('transverse plane (rotating frame)',8,16);
+ let sx=0,sy=0;for(let i=0;i<NE;i++){const u=(i+.5)/NE-.5,d=Math.max(-8,Math.min(8,Math.tan(PI*u)))*R2p,ph=d*teff(t);sx+=Math.cos(ph);sy+=Math.sin(ph);x.globalAlpha=.65;arrow(x,cx,cy,cx+R*amp*Math.sin(ph),cy-R*amp*Math.cos(ph),d>0?K.a:K.b,1.5)}
+ x.globalAlpha=1;arrow(x,cx,cy,cx+R*amp*sx/NE*Math.sin(Math.atan2(sy,sx)),cy-R*amp*Math.hypot(sx,sy)/NE*Math.cos(Math.atan2(sy,sx)),K.ink,4.5);
+ const L=40,Wd=w-L-10,T=220,H=150,ts=[],s=[],env=[];for(let i=0;i<=400;i++){const tt=tend*i/400/1000;ts.push(tt*1000);env.push(Math.exp(-tt/(T2/1000)));s.push(env[i]*Math.exp(-R2p*Math.abs(teff(tt))))}
+ const [fx,fy]=axes(x,L,T,Wd,H,0,tend,0,1,K,{xl:'time (ms)'});line(x,ts,env,fx,fy,K.mut,1.5,[5,4]);line(x,ts,s,fx,fy,K.c,2.5);
+ if(use)vline(x,fx(TE/2),T,H,K.a,'180°');vline(x,fx(TE),T,H,K.b,use?'echo':'TE');
+ x.fillStyle=K.ink;x.beginPath();x.arc(fx(EC.t),fy(amp*Math.exp(-R2p*Math.abs(teff(t)))),5,0,7);x.fill()}};
+
+/* SLICE */
+let shp='sinc';seg('shape',v=>{shp=v;S.slice.draw()});
+S.slice={draw(){const Gm=+$('gz').value/1000,BW=+$('bw').value,fc=+$('fc').value*1000,gG=G*Gm,dz=BW/gG,z0=fc/gG,T=shp==='sinc'?4/BW:1/BW;
+ $('r_dz').textContent=(dz*1000).toFixed(1)+' mm';$('r_z0').textContent=(z0*1000).toFixed(0)+' mm';$('r_tp').textContent=(T*1000).toFixed(2)+' ms';
+ const [x,w,h]=setup($('cSlice'),360),K=C,L=44,Wd=w-L-10,zm=.15,fm=gG*zm/1000;
+ let [fx,fy]=axes(x,L,24,Wd,150,-150,150,-fm,fm,K,{xl:'position z (mm)',zero:1,f:v=>String(Math.round(v))});
+ x.fillStyle=K.a;x.globalAlpha=.15;const y1=fy((fc+BW/2)/1000),y2=fy((fc-BW/2)/1000);x.fillRect(L,Math.max(24,y1),Wd,Math.max(1,Math.min(174,y2)-Math.max(24,y1)));const xa=fx((z0-dz/2)*1000),xb=fx((z0+dz/2)*1000);x.fillRect(Math.max(L,xa),24,Math.max(1,Math.min(L+Wd,xb)-Math.max(L,xa)),150);x.globalAlpha=1;
+ line(x,[-150,150],[-fm,fm],fx,fy,K.b,2.5);x.fillStyle=K.mut;x.font='12px Inter,sans-serif';x.textAlign='left';x.fillText('Larmor offset f − f₀ (kHz)',L+6,39);x.fillStyle=K.a;x.fillText('RF band',L+6,Math.max(54,Math.min(170,y1-4)));
+ const N=Math.min(20000,Math.max(160,Math.ceil(4*(gG*.15+Math.abs(fc))*T))),env=[];for(let i=0;i<N;i++){const t=(i/(N-1)-.5)*T;env.push(shp==='sinc'?(t===0?1:Math.sin(PI*BW*t)/(PI*BW*t))*(.5+.5*Math.cos(2*PI*t/T)):1)}
+ const zs=[],pf=[];let mx=0;for(let i=0;i<=360;i++){const z=(-150+300*i/360)/1000,f=gG*z-fc;let re=0,im=0;for(let k=0;k<N;k++){const t=(k/(N-1)-.5)*T;re+=env[k]*Math.cos(2*PI*f*t);im-=env[k]*Math.sin(2*PI*f*t)}const m=Math.hypot(re,im);zs.push(z*1000);pf.push(m);if(m>mx)mx=m}
+ [fx,fy]=axes(x,L,215,Wd,120,-150,150,0,1,K,{xl:'position z (mm)',f:v=>String(Math.round(v))});line(x,zs,pf.map(v=>v/mx),fx,fy,K.a,2.5);x.fillStyle=K.mut;x.textAlign='left';x.fillText('excited slice profile |M_xy(z)|',L+6,230);
+
+ const iw=Math.min(90,Wd*.28),ix=L+Wd-iw-6,iy=262;x.strokeStyle=K.d;x.lineWidth=1.5;x.beginPath();env.forEach((v,i)=>{const px=ix+iw*i/(N-1),py=iy+28-24*v;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();x.fillStyle=K.d;x.textAlign='right';x.fillText('RF envelope',ix+iw,iy+44)}};
+
+/* FREQUENCY ENCODING */
+const FE={on:[0,0,0,1,1,0,0,0,0,0,0,1,0,0,0,0],t:0};
+$('cFenc').addEventListener('click',e=>{const r=e.target.getBoundingClientRect(),y=e.clientY-r.top;if(y>70)return;const i=Math.floor((e.clientX-r.left)/r.width*16);if(i>=0&&i<16)FE.on[i]^=1});
+S.fenc={anim:1,draw(dt){FE.t=(FE.t+dt/7)%1;const [x,w,h]=setup($('cFenc'),340),K=C,cw=w/16,ch=Math.min(cw,56),ar=Math.min(cw,ch)*.38;
+ x.font='12px Inter,sans-serif';
+ for(let j=0;j<16;j++){const X=j*cw;x.strokeStyle=K.line;x.lineWidth=1;x.strokeRect(X+1,6,cw-2,ch);if(FE.on[j]){x.fillStyle=K.b;x.globalAlpha=.18;x.fillRect(X+1,6,cw-2,ch);x.globalAlpha=1;const p=2*PI*(j-8)*FE.t;arrow(x,X+cw/2,6+ch/2,X+cw/2+ar*Math.sin(p),6+ch/2-ar*Math.cos(p),K.a,2)}}
+ x.fillStyle=K.mut;x.textAlign='left';x.fillText('x →  (tap to add water)',4,ch+22);x.textAlign='right';x.fillText('lower f ← G_x → higher f',w-4,ch+22);
+ const L=30,Wd=w-L-6,ts=[],re=[],im=[],n=FE.on.reduce((a,b)=>a+b,0)||1;for(let i=0;i<=600;i++){const t=i/600;let a=0,b=0;for(let j=0;j<16;j++)if(FE.on[j]){a+=Math.cos(2*PI*(j-8)*t);b+=Math.sin(2*PI*(j-8)*t)}ts.push(t);re.push(a/n);im.push(b/n)}
+ const [fx,fy]=axes(x,L,ch+34,Wd,130,0,1,-1,1,K,{xl:'readout time (fraction of window)',zero:1});line(x,ts,im,fx,fy,K.mut,1.2,[4,3]);line(x,ts,re,fx,fy,K.b,2);vline(x,fx(FE.t),ch+34,130,K.a);
+ const T=ch+190,H=h-T-6;x.fillStyle=K.mut;x.textAlign='left';x.fillText('|FFT of signal| → recovered object',4,T-4);
+ for(let m=0;m<16;m++){let a=0,b=0;for(let k=0;k<16;k++){const t=k/16;let sr=0,si=0;for(let j=0;j<16;j++)if(FE.on[j]){sr+=Math.cos(2*PI*(j-8)*t);si+=Math.sin(2*PI*(j-8)*t)}const p=-2*PI*(m-8)*t;a+=sr*Math.cos(p)-si*Math.sin(p);b+=sr*Math.sin(p)+si*Math.cos(p)}const v=Math.hypot(a,b)/16;x.fillStyle=K.c;x.fillRect(m*cw+3,T+H*(1-v),cw-6,H*v)}}};
+S.penc={draw(){const n=+$('pn').value,[x,w,h]=setup($('cPenc'),110),K=C,cw=w/16;for(let j=0;j<16;j++){const p=2*PI*n*j/16,X=j*cw,v=Math.cos(p);x.fillStyle=`rgba(128,128,128,${.15+.35*(v+1)/2})`;x.fillRect(X+1,6,cw-2,cw>60?60:cw);const r=Math.min(cw,60)*.36,cy=6+Math.min(cw,60)/2;arrow(x,X+cw/2,cy,X+cw/2+r*Math.sin(p),cy-r*Math.cos(p),K.a,2)}
+ x.fillStyle=K.mut;x.font='12px Inter,sans-serif';x.textAlign='left';x.fillText('y →   phase φ = 2π·n·y / FOV,  n = '+n+(n===0?' (no twist: measures total signal)':''),4,Math.min(cw,60)+26)}};
+
+/* K-SPACE */
+const N=128;
+const SLp=[[1,.69,.92,0,0,0],[-.8,.6624,.874,0,-.0184,0],[-.2,.11,.31,.22,0,-18],[-.2,.16,.41,-.22,0,18],[.1,.21,.25,0,.35,0],[.1,.046,.046,0,.1,0],[.1,.046,.046,0,-.1,0],[.1,.046,.023,-.08,-.605,0],[.1,.023,.023,0,-.606,0],[.1,.023,.046,.06,-.605,0]];
+function shepp(){const o=new Float64Array(N*N);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const u=(i-N/2+.5)/(N/2),v=-(j-N/2+.5)/(N/2);let s=0;for(const [A,a,b,x0,y0,p] of SLp){const r=p*PI/180,c=Math.cos(r),sn=Math.sin(r),X=(u-x0)*c+(v-y0)*sn,Y=-(u-x0)*sn+(v-y0)*c;if(X*X/(a*a)+Y*Y/(b*b)<=1)s+=A}o[j*N+i]=s}return o}
+function letters(){const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,N,N);x.fillStyle='#fff';x.font='800 54px Archivo,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('MRI',N/2,N/2-14);x.font='600 22px Inter,sans-serif';x.fillText('k-space',N/2,N/2+30);const d=x.getImageData(0,0,N,N).data,o=new Float64Array(N*N);for(let i=0;i<N*N;i++)o[i]=d[4*i]/255;return o}
+function fft(re,im,inv){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+ for(let len=2;len<=n;len<<=1){const a=(inv?2:-2)*PI/len,wr=Math.cos(a),wi=Math.sin(a);for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let k=0;k<len/2;k++){const p=i+k,q=p+len/2,tr=re[q]*cr-im[q]*ci,ti=re[q]*ci+im[q]*cr;re[q]=re[p]-tr;im[q]=im[p]-ti;re[p]+=tr;im[p]+=ti;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}
+ if(inv)for(let i=0;i<n;i++){re[i]/=n;im[i]/=n}}
+function fft2(re,im,inv){const r=new Float64Array(N),q=new Float64Array(N);for(let y=0;y<N;y++){for(let x=0;x<N;x++){r[x]=re[y*N+x];q[x]=im[y*N+x]}fft(r,q,inv);for(let x=0;x<N;x++){re[y*N+x]=r[x];im[y*N+x]=q[x]}}for(let x=0;x<N;x++){for(let y=0;y<N;y++){r[y]=re[y*N+x];q[y]=im[y*N+x]}fft(r,q,inv);for(let y=0;y<N;y++){re[y*N+x]=r[y];im[y*N+x]=q[y]}}}
+const KS={ph:'sl',mode:'full',acq:N,run:0,sel:null,mph:Array.from({length:N},()=>rnd()*2-1)};
+function kBase(){let img;if(KS.ph==='sl')img=shepp();else if(KS.ph==='txt')img=letters();else{const L=brain('ms');img=new Float64Array(N*N);for(let i=0;i<N*N;i++)img[i]=sig(TIS[L[i]],'se',4000,90,0)}
+ const re=Float64Array.from(img),im=new Float64Array(N*N);fft2(re,im,false);KS.img=img;KS.re=re;KS.im=im;let m=0;for(let i=0;i<N*N;i++){const a=Math.hypot(re[i],im[i]);if(a>m)m=a}KS.max=m}
+const rank=ky=>$('kOrd').value==='co'?(ky<=0?-2*ky:2*ky-1):ky+N/2;
+const KN={full:['','All k-space acquired: a faithful image.'],low:['Radius kept','Only the centre: contrast and shapes survive, edges blur, and Gibbs ringing appears at sharp boundaries.'],high:['Radius removed','Only the edges: contrast is lost and only outlines remain, like an edge filter.'],skip:['','Every second phase-encode line: Δk doubles, the FOV halves, and the object wraps onto itself (aliasing). Parallel imaging (SENSE, GRAPPA) undoes this using coil sensitivities.'],partial:['Lines kept below centre','Partial Fourier: k-space of a real object is Hermitian-symmetric, so just over half is almost enough. Simple zero-filling blurs it; real scanners fill in the missing half.'],motion:['Phase error','Random phase errors from line to line (breathing, a twitch) smear copies of the object along the phase-encode direction: ghosting.'],spike:['Spike height','One corrupted k-space sample (a static discharge) adds a single stripe pattern across the whole image: the "herringbone" artefact.']};
+seg('kPh',v=>{KS.ph=v;kBase();S.ks.draw()});seg('kMode',v=>{KS.mode=v;S.ks.draw()});
+$('kOrd').onchange=()=>S.ks.draw();
+$('kAcq').onclick=()=>{KS.acq=0;KS.run=1;S.ks.anim=1};
+$('kK').addEventListener('click',e=>{const r=e.target.getBoundingClientRect();KS.sel=[Math.floor((e.clientX-r.left)/r.width*N)-N/2,Math.floor((e.clientY-r.top)/r.height*N)-N/2];S.ks.draw()});
+S.ks={anim:0,draw(dt){if(KS.run){KS.acq=Math.min(N,KS.acq+(dt||0)*32);if(KS.acq>=N){KS.run=0;S.ks.anim=0}}
+ const m=KS.mode,p=+$('kpar').value,re=new Float64Array(N*N),im=new Float64Array(N*N),kd=new Float64Array(N*N);
+ const lab=KN[m][0];document.querySelector('label[for=kpar]').style.opacity=lab?1:.35;$('kpar').disabled=!lab;$('o_kpar').textContent=lab?lab+': '+p:'';$('kNote').textContent=KN[m][1];
+ for(let v=0;v<N;v++){const ky=v-N/2;if(rank(ky)>=KS.acq)continue;const row=((ky+N)%N)*N;for(let u=0;u<N;u++){const kx=u-N/2,k=row+((kx+N)%N),r=Math.hypot(kx,ky);let keep=true;
+  if(m==='low')keep=r<=p;else if(m==='high')keep=r>p;else if(m==='skip')keep=ky%2===0;else if(m==='partial')keep=ky>=-p;
+  if(!keep)continue;let a=KS.re[k],b=KS.im[k];if(m==='motion'){const ph=KS.mph[v]*p/32*PI,c=Math.cos(ph),s=Math.sin(ph),t=a*c-b*s;b=a*s+b*c;a=t}re[k]=a;im[k]=b}}
+ if(m==='spike'&&rank(12)<KS.acq){const k=12*N+20;re[k]+=KS.max*p/400}
+ for(let v=0;v<N;v++)for(let u=0;u<N;u++){const k=((v-N/2+N)%N)*N+((u-N/2+N)%N);kd[v*N+u]=Math.log(1+Math.hypot(re[k],im[k])/KS.max*2000)}
+ put($('kK'),kd,N,N,Math.log(2001));
+ fft2(re,im,true);const rec=new Float64Array(N*N);for(let i=0;i<N*N;i++)rec[i]=Math.hypot(re[i],im[i]);put($('kRec'),rec,N);put($('kImg'),KS.img,N);
+ $('kRecCap').textContent=KS.acq<N?`Reconstruction (${Math.floor(KS.acq)} of ${N} lines)`:'Reconstruction (inverse FFT)';
+ const kx=$('kK').getContext('2d');if(KS.acq<N&&$('kOrd').value==='lin'){kx.fillStyle='rgba(255,95,107,.9)';kx.fillRect(0,Math.floor(KS.acq),N,1)}
+ if(KS.sel){const [sx,sy]=KS.sel;kx.strokeStyle='#4cc0ff';kx.lineWidth=1;kx.strokeRect(sx+N/2-3.5,sy+N/2-3.5,7,7);const B=new Float64Array(N*N);for(let j=0;j<N;j++)for(let i=0;i<N;i++)B[j*N+i]=1+Math.cos(2*PI*(sx*i+sy*j)/N);put($('kB'),B,N,N,2);
+  const wl=Math.hypot(sx,sy);$('kBCap').textContent=`k = (${sx}, ${sy}) → `+(wl?`wavelength ${(N/wl).toFixed(1)} px`:'uniform (the DC term)')}
+ else put($('kB'),new Float64Array(N*N).fill(.3),N,N,1)}};
+
+/* TISSUES & BRAIN */
+const TIS=[{n:'Air',T1:1,T2:1,PD:0},{n:'Fat (scalp)',T1:260,T2:80,PD:.9},{n:'Bone',T1:300,T2:1,PD:.05},{n:'CSF',T1:4000,T2:2000,PD:1},{n:'Grey matter',T1:950,T2:100,PD:.8},{n:'White matter',T1:600,T2:80,PD:.7},{n:'Lesion / oedema',T1:1200,T2:160,PD:.86},{n:'Tumour rim',T1:1100,T2:120,PD:.85},{n:'Necrosis',T1:1800,T2:300,PD:.9},{n:'Sinus blood',T1:1400,T2:180,PD:.85}];
+function brain(kind){const L=new Uint8Array(N*N);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const u=(i-N/2+.5)/(N/2),v=(j-N/2+.5)/(N/2),E=(cx,cy,a,b)=>((u-cx)/a)**2+((v-cy)/b)**2,an=Math.atan2(v,u),g=1+.06*Math.sin(11*an)+.03*Math.sin(23*an+1);let t=0;
+ if(E(0,0,.9,.97)<=1)t=1;if(E(0,0,.85,.92)<=1)t=2;if(E(0,0,.8,.87)<=1)t=3;if(E(0,0,.77,.84)<=1)t=4;if(E(0,0,.64*g,.71*g)<=1)t=5;
+ if(Math.abs(u)<.014&&E(0,0,.8,.87)<=1&&Math.abs(v)>.36)t=3;
+ if(E(-.21,.22,.1,.1)<=1||E(.21,.22,.1,.1)<=1)t=4;
+ if(E(-.12,-.03,.075,.25)<=1||E(.12,-.03,.075,.25)<=1)t=3;
+ if(kind==='ms'){if(E(.27,-.22,.06,.045)<=1||E(-.3,.06,.045,.035)<=1||E(.33,.12,.035,.03)<=1)t=6}
+ else{if(E(-.4,-.3,.25,.23)<=1&&t>=4)t=6;if(E(-.4,-.3,.15,.14)<=1)t=7;if(E(-.4,-.3,.085,.08)<=1)t=8;if(E(0,-.835,.045,.035)<=1)t=9}
+ L[j*N+i]=t}return L}
+function sig(T,seq,TR,TE,TI){if(!T.PD)return 0;const e=Math.exp(-TE/T.T2);return seq==='ir'?T.PD*Math.abs(1-2*Math.exp(-TI/T.T1)+Math.exp(-TR/T.T1))*e:T.PD*(1-Math.exp(-TR/T.T1))*e}
+const NR=Float64Array.from({length:N*N},gau),NI=Float64Array.from({length:N*N},gau);
+function render(cv,L,fn,sigma,max){const s=TIS.map(fn);const mx=max||Math.max(...s.slice(1))*1.05||1;const o=new Float64Array(N*N);for(let i=0;i<N*N;i++)o[i]=Math.hypot(s[L[i]]+sigma*NR[i],sigma*NI[i]);put(cv,o,N,N,mx);return s}
+
+/* CONTRAST */
+const BMS=brain('ms');
+const TCOL=()=>({3:C.b,4:C.d,5:C.e,1:C.c,6:C.a});
+const PRE={'T1-weighted':['se',500,15,0],'T2-weighted':['se',4000,100,0],'PD-weighted':['se',3000,15,0],'FLAIR':['ir',9000,120,2500],'STIR':['ir',4000,40,170]};
+$('conPre').innerHTML=Object.keys(PRE).map(k=>`<button data-v="${k}">${k}</button>`).join('');
+$('conPre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const [s,tr,te,ti]=PRE[b.dataset.v];$('seq').querySelectorAll('button').forEach(o=>o.classList.toggle('on',o.dataset.v===s));$('tr').value=trs(tr);$('tec').value=te;if(ti)$('ti').value=ti;['tr','tec','ti'].forEach(upd);S.con.draw()});
+seg('seq',()=>S.con.draw());
+S.con={draw(){const seq=segv('seq'),TR=trv(+$('tr').value),TE=+$('tec').value,TI=Math.min(+$('ti').value,TR-10);$('ti').closest('label').style.opacity=seq==='ir'?1:.35;
+ const s=render($('cCon'),BMS,T=>sig(T,seq,TR,TE,TI),.012),mx=Math.max(...s.slice(1)),cl=TCOL();
+ $('conBars').innerHTML=[3,4,5,6,1].map(i=>`<div class="bar"><span>${TIS[i].n}</span><i style="width:${(s[i]/mx*100).toFixed(1)}%;background:${cl[i]}"></i><em>${(s[i]/mx).toFixed(2)}</em></div>`).join('');
+ const [x,w,h]=setup($('cConPlot'),400),K=C,L=40,Wd=w-L-10,tm=Math.min(10000,Math.max(TR*1.15,1000)),ids=[3,4,5,6,1];
+ let [fx,fy]=axes(x,L,24,Wd,160,0,tm,seq==='ir'?-1:0,1,K,{xl:'time (ms)',zero:1,f:v=>String(Math.round(v))});
+ for(const i of ids){const T=TIS[i],ts=[],m=[];for(let k=0;k<=200;k++){const t=tm*k/200;ts.push(t);let mz;if(seq==='ir')mz=1-2*Math.exp(-t/T.T1)+Math.exp(-TR/T.T1);else mz=1-Math.exp(-t/T.T1);m.push(mz)}line(x,ts,m,fx,fy,cl[i],2)}
+ vline(x,fx(TR),24,160,K.ink,'TR');if(seq==='ir')vline(x,fx(TI),24,160,K.a,'TI (readout)');
+ x.fillStyle=K.mut;x.font='12px Inter,sans-serif';x.textAlign='left';x.fillText(seq==='ir'?'M_z after inversion':'M_z recovery after excitation',L+6,39);
+ const tm2=Math.max(250,TE*1.6);[fx,fy]=axes(x,L,230,Wd,140,0,tm2,0,1,K,{xl:'time after excitation (ms)',f:v=>String(Math.round(v))});
+ for(const i of ids){const T=TIS[i],m0=sig(T,seq,TR,0,TI)/T.PD,ts=[],m=[];for(let k=0;k<=150;k++){const t=tm2*k/150;ts.push(t);m.push(m0*Math.exp(-t/T.T2))}line(x,ts,m,fx,fy,cl[i],2)}
+ vline(x,fx(TE),230,140,K.ink,'TE');x.fillStyle=K.mut;x.textAlign='left';x.fillText('|M_xy| decay (per unit PD)',L+6,245)}};
+
+/* GADOLINIUM */
+const BT=brain('tumor');
+const PK=[null,{vp:.02,kt:.05,ve:.15},{vp:0,kt:0,ve:1},{vp:0,kt:0,ve:1},{vp:.05,kt:0,ve:1},{vp:.03,kt:0,ve:1},{vp:.03,kt:.008,ve:.45},{vp:.08,kt:.25,ve:.35},{vp:0,kt:.012,ve:.6},{vp:.55,kt:0,ve:1}];
+let DOSE=.1;seg('dose',v=>{DOSE=+v;S.gad.draw()});
+const cp=(t,D)=>D*(3.99*Math.exp(-.144*t)+4.78*Math.exp(-.0111*t));
+function gcurve(D){const rec=[],ce=PK.map(()=>0),dt=.05;for(let k=0;k<=60;k++){const t=k*.5;rec.push(PK.map((p,i)=>p?p.vp*cp(t,D)+ce[i]:0));for(let s=0;s<10;s++){const tt=t+s*dt,c=cp(tt,D);PK.forEach((p,i)=>{if(p&&p.kt)ce[i]=ce[i]*Math.exp(-p.kt/p.ve*dt)+p.kt*c*dt})}}return rec}
+const t1sig=(T,c,r1)=>{if(!T.PD)return 0;const R1=1000/T.T1+r1*c,R2=1000/T.T2+1.2*r1*c;return T.PD*(1-Math.exp(-.5*R1))*Math.exp(-.012*R2)};
+S.gad={draw(){const t=+$('gt').value,r1=+$('r1').value,rec=gcurve(DOSE),k=Math.round(t*2),c=rec[k];
+ const s0=TIS.map(T=>t1sig(T,0,r1)),mx=Math.max(...s0.slice(1))*1.25;
+ render($('cGad0'),BT,T=>t1sig(T,0,r1),.01,mx);render($('cGad1'),BT,(T,i)=>t1sig(T,c[i],r1),.01,mx);
+ $('gadCap').textContent=`T₁-weighted, ${t.toFixed(1)} min after injection`;
+ $('r_cp').textContent=cp(t,DOSE).toFixed(2)+' mM';$('r_t1r').textContent=Math.round(1000/(1000/1100+r1*c[7]))+' ms';$('r_t1w').textContent=Math.round(1000/(1000/600+r1*c[5]))+' ms';
+ const [x,w,h]=setup($('cGadPlot'),265),K=C,L=44,Wd=w-L-10,ids=[[9,'Vein',K.b],[7,'Tumour rim',K.a],[8,'Necrotic core',K.c],[5,'Normal white matter',K.e]];
+ const curves=ids.map(([i])=>rec.map(r=>(t1sig(TIS[i],r[i],r1)/s0[i]-1)*100));const ym=Math.max(50,...curves.flat())*1.08;
+ const [fx,fy]=axes(x,L,40,Wd,190,0,30,0,ym,K,{xl:'minutes after injection',f:v=>String(Math.round(v))});
+ const ts=rec.map((_,i)=>i/2);ids.forEach(([i,n,col],j)=>line(x,ts,curves[j],fx,fy,col,2.5));vline(x,fx(t),40,190,K.ink);
+ x.fillStyle=K.mut;x.font='12px Inter,sans-serif';x.textAlign='left';x.fillText('signal enhancement (%)',L+6,55);leg(x,ids.map(([,n,c])=>[n,c]),L,16)}};
+
+/* MATERIALS */
+const MAT=[{n:'Cotton',chi:-9e-6,rho:1500},{n:'Polyester',chi:-9.5e-6,rho:1380},{n:'Wool',chi:-9e-6,rho:1310},{n:'Water / tissue',chi:-9.05e-6,rho:1000},{n:'Copper',chi:-9.6e-6,rho:8960},{n:'Brass',chi:-1e-5,rho:8500},{n:'Silver fibre',chi:-2.4e-5,rho:10490},{n:'Aluminium',chi:2.2e-5,rho:2700},{n:'Titanium',chi:1.8e-4,rho:4500},{n:'Stainless 316 (annealed)',chi:3.5e-3,rho:8000},{n:'Nickel',chi:600,Ms:4.9e5,rho:8900},{n:'Carbon steel (hairpin)',chi:1000,Ms:1.65e6,rho:7850}];
+const opts=MAT.map((m,i)=>`<option value="${i}">${m.n}</option>`).join('');$('mat').innerHTML=opts;$('artMat').innerHTML=opts;$('mat').value=11;$('artMat').value=8;
+const Mag=(m,B)=>m.Ms?Math.min(3*B/MU0,m.Ms):3*m.chi/(3+m.chi)*B/MU0;
+const Bz=(z,B0)=>B0/(1+(z/.9)**6),dBz=(z,B0)=>{const u=z/.9;return -B0*6*u**5/(.9*(1+u**6)**2)};
+const fw=(m,z,B0)=>Mag(m,Bz(z,B0))*Math.abs(dBz(z,B0))/(m.rho*9.81);
+S.force={draw(){const m=MAT[+$('mat').value],B0=+$('fB').value,z=+$('zf').value/100,B=Bz(z,B0),dB=Math.abs(dBz(z,B0)),r=fw(m,z,B0),ang=Math.atan(Math.abs(r))*180/PI*Math.sign(r);
+ $('r_B').textContent=B.toFixed(2)+' T';$('r_dB').textContent=dB.toFixed(2)+' T/m';$('r_FW').textContent=(r<0?'−':'')+(Math.abs(r)<.01?sci(Math.abs(r)):Math.abs(r).toFixed(Math.abs(r)<10?2:0))+(r<0?' (repelled)':'');$('r_ang').textContent=Math.abs(ang).toFixed(ang&&Math.abs(ang)<1?2:0)+'°';
+ const ar=Math.abs(r);$('r_verd').textContent=ar<.01?'Negligible: under 1% of its own weight. You would never feel it.':ar<1?'Measurable but weaker than gravity (deflection under 45°). Not a projectile risk for small items.':'Projectile hazard: the magnet pulls harder than gravity, and it gets worse closer in.';$('r_verd').style.color=ar<.01?C.b:ar<1?C.c:C.a;
+ let [x,w,h]=setup($('cForce'),220);const K=C,X=zz=>w*.9-zz*(w*.82/3),cy=h*.55;
+ x.fillStyle=K.line;x.fillRect(X(.85),h*.1,w-X(.85)+2,h*.8);x.fillStyle=K.card;x.fillRect(X(.85),cy-h*.17,w,h*.34);x.strokeStyle=K.mut;x.strokeRect(X(.85),h*.1,w,h*.8);
+ x.fillStyle=K.mut;x.font='12px Inter,sans-serif';x.textAlign='left';x.fillText('magnet',X(.85)+6,h*.1+16);x.fillRect(0,h-6,w,2);
+ for(let i=0;i<5;i++){const yy=h*.2+i*h*.15;x.strokeStyle=K.b;x.globalAlpha=.25;x.beginPath();x.moveTo(X(-.2),yy);x.bezierCurveTo(X(1),yy,X(1.6),cy+(yy-cy)*2,X(2.5),cy+(yy-cy)*3);x.stroke()}x.globalAlpha=1;
+ const px=X(z),py=cy-60,Lp=62,a=ang*PI/180,ox=px+Lp*Math.sin(a),oy=py+Lp*Math.cos(a);x.strokeStyle=K.ink;x.lineWidth=1.5;x.beginPath();x.moveTo(px-14,py);x.lineTo(px+14,py);x.moveTo(px,py);x.lineTo(ox,oy);x.stroke();x.setLineDash([3,3]);x.strokeStyle=K.mut;x.beginPath();x.moveTo(px,py);x.lineTo(px,py+Lp);x.stroke();x.setLineDash([]);
+ x.fillStyle=m.Ms?K.a:m.chi>0?K.c:K.b;x.beginPath();x.arc(ox,oy,8,0,7);x.fill();x.fillStyle=K.ink;x.textAlign='center';x.fillText(z.toFixed(2)+' m',px,h-12);
+ [x,w,h]=setup($('cForcePlot'),330);const L=44,Wd=w-L-10,zs=[],bs=[],gs=[],rs=[],rr=[];for(let i=0;i<=300;i++){const zz=3*i/300;zs.push(zz);bs.push(Bz(zz,B0));gs.push(Math.abs(dBz(zz,B0)));const q=fw(m,zz,B0);rs.push(Math.abs(q)>1e-7?Math.abs(q):NaN);rr.push(q)}
+ let [fx,fy]=axes(x,L,24,Wd,110,0,3,0,Math.max(...gs,B0)*1.05,K,{xl:'z (m)'});line(x,zs,bs,fx,fy,K.b,2.5);line(x,zs,gs,fx,fy,K.d,2);vline(x,fx(z),24,110,K.ink);leg(x,[['B (T)',K.b],['|∂B/∂z| (T/m)',K.d]],L,16);
+ [fx,fy]=axes(x,L,170,Wd,135,0,3,-6,3,K,{xl:'z (m)',log:1});const y1=fy(1);x.strokeStyle=K.a;x.lineWidth=1;x.beginPath();x.moveTo(L,y1);x.lineTo(L+Wd,y1);x.stroke();x.fillStyle=K.a;x.font='12px Inter,sans-serif';x.textAlign='right';x.fillText('force = weight',L+Wd-4,y1-4);
+ line(x,zs,rs,fx,fy,m.Ms?K.a:m.chi>0?K.c:K.b,2.5,rr[150]<0?[6,4]:null);vline(x,fx(z),170,135,K.ink);x.fillStyle=K.mut;x.textAlign='left';x.fillText('|F| / weight: '+m.n,L+6,185)}};
+['mat','fB'].forEach(i=>$(i).onchange=()=>S.force.draw());
+
+/* RF HEATING */
+const RFB=[{f:63.87e6,er:72,n:'1.5 T'},{f:127.7e6,er:63,n:'3 T'},{f:298e6,er:58,n:'7 T'}];let rfi=1;seg('rfB',v=>{rfi=+v;S.rf.draw()});
+const lam=b=>3e8/(b.f*Math.sqrt(b.er));const heat=(Lc,b)=>{const x=Lc/(lam(b)*50),Q=2.5;return x*x/((1-x*x)**2+(x/Q)**2)};
+S.rf={draw(){const b=RFB[rfi],Lw=+$('wl').value,d=+$('ld').value/100,B1=+$('b1').value*1e-6;
+ $('r_lam').textContent=(lam(b)*100).toFixed(0)+' cm';$('r_res').textContent=(lam(b)*50).toFixed(0)+' cm';$('r_emf').textContent=(2*PI*b.f*B1*Math.SQRT2*PI*d*d/4).toFixed(0)+' V';
+ const [x,w,h]=setup($('cRF'),250),K=C,L=40,Wd=w-L-10,ls=[],cols=[K.b,K.a,K.d];for(let i=0;i<=240;i++)ls.push(1+59*i/240);
+ const mxs=RFB.map(bb=>Math.max(...ls.map(l=>heat(l,bb))));const [fx,fy]=axes(x,L,26,Wd,190,1,60,0,1.05,K,{xl:'wire length (cm)'});
+ RFB.forEach((bb,j)=>line(x,ls,ls.map(l=>heat(l,bb)/mxs[j]),fx,fy,cols[j],j===rfi?3:1.2,j===rfi?null:[4,4]));
+ vline(x,fx(lam(b)*50),26,190,cols[rfi],'λ/2');const hv=heat(Lw,b)/mxs[rfi];x.fillStyle=K.ink;x.beginPath();x.arc(fx(Lw),fy(hv),6,0,7);x.fill();
+ x.fillStyle=K.mut;x.font='12px Inter,sans-serif';x.textAlign='left';x.fillText('relative tip heating',L+6,41);leg(x,RFB.map((bb,j)=>[bb.n,cols[j]]),L,16)}};
+
+/* ARTEFACT */
+seg('artSeq',()=>S.art.draw());
+S.art={draw(){const m=MAT[+$('artMat').value],B0=+$('artB').value,a=+$('ad').value/2,BWp=+$('bwp').value,gre=segv('artSeq')==='gre',px=200/N;
+ const A=m.Ms?MU0*Math.min(3*B0/MU0,m.Ms)/3:(m.chi-(-9.05e-6))*B0/3;
+ const df=new Float64Array(N*N),src=new Float64Array(N*N),out=new Float64Array(N*N);
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){const X=(i-N/2+.5)*px,Y=(j-N/2+.5)*px,r=Math.hypot(X,Y),k=j*N+i;const grid=(i%10===0||j%10===0)?.25:1;
+  if(r<a){src[k]=0;continue}src[k]=grid;const c=Y/r;df[k]=G*A*(a/r)**3*(3*c*c-1)}
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i;let v=src[k];if(!v)continue;if(gre&&i>0&&i<N-1&&j>0&&j<N-1){const g=(Math.abs(df[k+1]-df[k-1])+Math.abs(df[k+N]-df[k-N]))/2,u=g*.01;v*=u<1e-6?1:Math.abs(Math.sin(PI*u)/(PI*u))}
+  const s=i+df[k]/BWp;if(!isFinite(s)||s<0||s>=N-1)continue;const f=Math.floor(s),fr=s-f;out[j*N+f]+=v*(1-fr);out[j*N+f+1]+=v*fr}
+ put($('cArt'),out,N,N,1.6);const mxB=2*Math.abs(A);$('r_ppm').textContent=(mxB/B0*1e6<1?(mxB/B0*1e6).toFixed(3):(mxB/B0*1e6).toPrecision(3))+' ppm';
+ const sh=G*mxB/8/BWp;$('r_sh').textContent=(sh<.1?sh.toFixed(3):sh<100?sh.toFixed(1):sci(sh))+' px'}};
+['artMat','artB'].forEach(i=>$(i).onchange=()=>S.art.draw());
+
+
+/* STEP-BY-STEP PULSE STORY */
+const NDL=Array.from({length:44},()=>{const r=Math.sqrt(rnd())*.82,t=rnd()*2*PI;return {x:r*Math.cos(t),y:r*Math.sin(t),a:rnd()*2*PI,b:(rnd()<.66?0:PI)+gau()*.55}});
+function needle(x,cx,cy,a,L,col,lw=2){arrow(x,cx-Math.sin(a)*L/2,cy+Math.cos(a)*L/2,cx+Math.sin(a)*L/2,cy-Math.cos(a)*L/2,col,lw)}
+function txt(x,t,X,Y,col,al='left',f='600 13px Inter,sans-serif'){x.fillStyle=col;x.font=f;x.textAlign=al;x.fillText(t,X,Y)}
+function scanner(x,w,h,K,t,coil){const L=w*.06,Rr=w*.94,T=h*.1,B=h*.9,bt=h*.34,bb=h*.66;
+ x.fillStyle=K.line;x.beginPath();x.roundRect(L,T,Rr-L,bt-T,14);x.fill();x.beginPath();x.roundRect(L,bb,Rr-L,B-bb,14);x.fill();
+ txt(x,'magnet (always on)',w/2,T+(bt-T)/2+5,K.mut,'center');
+ x.fillStyle=K.e;x.globalAlpha=.55;x.beginPath();x.arc(w*.27,h*.5,h*.06,0,7);x.fill();x.beginPath();x.roundRect(w*.31,h*.45,w*.5,h*.1,10);x.fill();x.globalAlpha=1;
+ txt(x,'you',w*.27,h*.5+4,K.ink,'center','600 11px Inter,sans-serif');
+ for(const y of [h*.385,h*.615]){const n=Math.max(3,Math.floor(w/120));for(let i=0;i<n;i++){const x0=L+12+i*(Rr-L-24)/n;arrow(x,x0,y,x0+(Rr-L-24)/n-14,y,K.b,2.5)}}
+ txt(x,'B₀',Rr-6,bb-6,K.b,'right','700 15px Inter,sans-serif');
+ if(coil){const cx=w*.5,cy=h*.5;x.strokeStyle=K.d;x.lineWidth=3;x.strokeRect(w*.42,h*.42,w*.16,h*.16);
+  for(let k=0;k<4;k++){const r=((t*60+k*30)%120)+h*.1;x.globalAlpha=Math.max(0,1-r/(h*.1+120));x.lineWidth=2;x.beginPath();x.arc(cx,cy,r,-.6,.6);x.stroke();x.beginPath();x.arc(cx,cy,r,PI-.6,PI+.6);x.stroke()}x.globalAlpha=1;
+  txt(x,'antenna sends radio pulse (B₁)',w/2,B+16>h?h-4:B+16,K.d,'center')}}
+function zoom(x,w,h,K,k,t){const R=Math.min(w*.32,h*.42),cx=w*.5,cy=h*.5;x.strokeStyle=K.line;x.lineWidth=2;x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();
+ for(const n of NDL){const a=n.a+(n.b-n.a)*k;needle(x,cx+n.x*R,cy+n.y*R,a,R*.16,K.mut,1.6)}
+ txt(x,'inside your body, magnified',cx,cy+R+18>h?h-4:cy+R+18,K.mut,'center','12px Inter,sans-serif')}
+function tip(x,w,h,K,M,opt={}){const R=Math.min(w*.26,h*.32),cx=w*.5,cy=opt.cy||h*.58;sphere(x,cx,cy,R,K,['','','']);
+ arr3(x,[0,0,1.4],cx,cy,R,K.b,3.5);txt(x,'B₀ (scanner)',...P([.1,0,1.46],cx,cy,R),K.b);
+ if(opt.b1){arr3(x,opt.b1,cx,cy,R,K.d,3.5);txt(x,'B₁ (pulse)',...P(opt.b1.map(v=>v*1.15),cx,cy,R),K.d)}
+ if(M){arr3(x,M,cx,cy,R,K.a,4.5);txt(x,'M',...P(M.map(v=>v*1.15+.02),cx,cy,R),K.a,'left','700 15px Inter,sans-serif')}return [cx,cy,R]}
+function wave(x,w,h,K,f,lab){const T=h*.84,H=h*.12;x.strokeStyle=K.line;x.lineWidth=1;x.beginPath();x.moveTo(16,T+H/2);x.lineTo(w-16,T+H/2);x.stroke();x.strokeStyle=K.c;x.lineWidth=2;x.beginPath();for(let i=0;i<=200;i++){const u=i/200,v=f(u);const X=16+u*(w-32),Y=T+H/2-v*H/2;i?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke();txt(x,lab,16,T-4,K.c,'left','600 12px Inter,sans-serif')}
+const STEPS=[
+ {t:'The scanner is a giant magnet',s:'The tunnel you lie in is a huge magnet, and it is always switched on, even when nobody is being scanned. Its magnetic field is called B₀ (blue arrows). It points along the tunnel and does not change or move during your scan.',d:'B is the usual physics symbol for a magnetic field, and the 0 marks it as the main one. B₀ is 1.5 or 3 tesla, 30 000 to 60 000 times stronger than Earth\'s field. It comes from superconducting coils cooled by liquid helium, where current keeps flowing without any power supply.',
+  f:(x,w,h,K,t)=>scanner(x,w,h,K,t,0)},
+ {t:'Your body is full of tiny magnets',s:'Your body is mostly water, and every water molecule has two hydrogen atoms. The centre of each hydrogen atom, a proton, behaves like a miniature compass needle. Normally they point in every direction, so they cancel out and you are not magnetic.',d:'A proton\'s magnetism comes from its spin, a built-in quantum property. Each one is extremely weak, but a millilitre of water contains about 7×10²² of them.',
+  f:(x,w,h,K,t)=>zoom(x,w,h,K,0,t)},
+ {t:'In the scanner they line up, a little',s:'Inside the magnet, the needles slightly prefer to point along B₀, the way a compass prefers north. Only about 10 in a million tip the balance (exaggerated here). But there are so many protons that together they make one small overall magnet: M, the red arrow. M comes from your body and B₀ comes from the scanner. At rest, M points the same way as B₀.',d:'Heat at body temperature keeps jostling the protons. The energy gained by pointing along B₀ is about a millionth of that thermal energy, so the excess is tiny: about 10 per million at 3 T. That\'s why MRI needs such strong magnets.',
+  f:(x,w,h,K,t)=>{const k=Math.min(1,t/2.5);zoom(x,w*.72,h,K,k,t);const X=w*.84,b=h*.75;arrow(x,X-26,b,X-26,h*.15,K.b,3);txt(x,'B₀',X-34,h*.15,K.b,'right');if(k>.3)arrow(x,X+8,b,X+8,b-(b-h*.3)*Math.min(1,(k-.3)/.7),K.a,6);txt(x,'M',X+18,h*.32,K.a,'left','700 15px Inter,sans-serif');txt(x,'all needles',X+8,b+18,K.a,'center','12px Inter,sans-serif');txt(x,'added up',X+8,b+33,K.a,'center','12px Inter,sans-serif')}},
+ {t:'Each proton wobbles like a spinning top',s:'Push a spinning top so it leans, and it does not fall over. It circles around instead. Protons in B₀ do the same: each one circles around B₀\'s direction. The rhythm is fixed by the magnet: about 128 million turns per second at 3 tesla. Remember this rhythm, because the pulse has to match it.',d:'This is called precession, at the Larmor frequency f = 42.58 MHz × B₀ (in tesla). Individual protons wobble out of step with each other, so their sideways parts cancel and M itself simply points along B₀.',
+  f:(x,w,h,K,t)=>{const th=.55,ph=t*2.4,[cx,cy,R]=tip(x,w,h,K,null);x.strokeStyle=K.mut;x.setLineDash([3,4]);x.lineWidth=1;x.beginPath();for(let i=0;i<=60;i++){const a=i/60*2*PI,[u,v]=P([Math.sin(th)*Math.cos(a),Math.sin(th)*Math.sin(a),Math.cos(th)],cx,cy,R);i?x.lineTo(u,v):x.moveTo(u,v)}x.stroke();x.setLineDash([]);const v=[Math.sin(th)*Math.cos(ph),Math.sin(th)*Math.sin(ph),Math.cos(th)];arr3(x,v,cx,cy,R,K.ink,3);txt(x,'one proton (black)',cx+R+8>w-60?8:cx+R*.9,cy+R+18,K.ink,cx+R+8>w-60?'left':'left');txt(x,'128 million turns per second at 3 T (slowed down)',w/2,h-6,K.mut,'center','12px Inter,sans-serif')}},
+ {t:'The pulse is a radio burst from an antenna',s:'An antenna (the coil) sits around the part of you being scanned. For about a thousandth of a second it sends radio waves at exactly the wobble rhythm. That burst is "the pulse". Its magnetic part is a second, very weak field called B₁ (purple), pointing across the tunnel, at right angles to B₀.',d:'B₁ is a few microtesla, about a million times weaker than B₀. It rotates at the Larmor frequency, so it stays in step with the wobbling protons. It is the same kind of radio wave as FM radio, which is why the scan room is lined with copper shielding.',
+  f:(x,w,h,K,t)=>scanner(x,w,h*.92,K,t,1)},
+ {t:'The pulse tips M over',s:'A weak push can still do a lot if it is well timed, like pushing a swing at the right moment every time. Because B₁ pushes in rhythm with the wobble, it gradually tips M away from B₀. B₀ never moves: only M, your body\'s magnetism, is flipped. A pulse just long enough to lay M on its side is called a 90° pulse.',d:'Here we watch while turning along with the wobble (the "rotating frame"), so B₁ looks still and M simply rotates around it. The tip angle equals strength × duration × a constant: α = γB₁τ. Make the pulse twice as long and M turns 180°, upside down.',
+  f:(x,w,h,K,t)=>{const T=t%5,a=Math.min(1,T/3)*PI/2,on=T<3;tip(x,w,h,K,[0,Math.sin(a),Math.cos(a)],{b1:on?[1.1,0,0]:null});txt(x,on?'pulse ON: M tipping… '+Math.round(a*180/PI)+'°':'pulse OFF: M tipped 90°',w/2,h-6,on?K.d:K.ink,'center')}},
+ {t:'Tipped M spins and sends a radio signal',s:'Now M lies on its side and keeps circling around B₀. A magnet spinning next to a coil of wire creates an electric voltage, like a bicycle dynamo. The same antenna now listens and picks up this tiny radio signal (amber). That signal is what MRI measures. There are no X-rays and nothing radioactive.',d:'This is Faraday\'s law: changing magnetic flux through the receiver coil induces a voltage. The signal is only microvolts, so coils are placed close to your body and the room keeps out outside radio.',
+  f:(x,w,h,K,t)=>{const ph=t*3;tip(x,w,h,K,[Math.cos(ph),Math.sin(ph),0],{cy:h*.45});wave(x,w,h,K,u=>Math.cos(ph-(1-u)*12),'signal received by the antenna')}},
+ {t:'M returns to rest, and it all repeats',s:'The signal doesn\'t last. The sideways part fades (called T2) while M slowly stands back up along B₀ (called T1). Water, fat and brain tissue do this at different speeds, which is why they look different in the image. The scanner repeats pulse, listen, pulse, listen many times. The loud knocking comes from other coils (gradients) that work out where each signal came from.',d:'The next sections let you play with these relaxation times (T1, T2) and show how gradients turn the radio frequency into a position in the image.',
+  f:(x,w,h,K,t)=>{const T=t%6,mx=Math.exp(-T/1.1),mz=1-Math.exp(-T/2.2),ph=t*3;tip(x,w,h,K,[mx*Math.cos(ph),mx*Math.sin(ph),mz],{cy:h*.45});wave(x,w,h,K,u=>{const tt=T-(1-u)*4;return tt<0?0:Math.exp(-tt/1.1)*Math.cos(3*(t-(1-u)*4))},'signal fading')}}
+];
+const SS={i:0,t:0};
+function stShow(){const st=STEPS[SS.i];$('stTitle').textContent=st.t;$('stText').textContent=st.s;$('stDeep').textContent=st.d;$('stNum').textContent=`Step ${SS.i+1} of ${STEPS.length}`;$('stPrev').disabled=SS.i===0;$('stNext').textContent=SS.i===STEPS.length-1?'Start again':'Next';SS.t=0}
+$('stPrev').onclick=()=>{if(SS.i>0){SS.i--;stShow()}};$('stNext').onclick=()=>{SS.i=(SS.i+1)%STEPS.length;stShow()};
+stShow();
+S.steps={anim:1,draw(dt){SS.t+=dt||0;const [x,w,h]=setup($('cSteps'),300);STEPS[SS.i].f(x,w,h,C,SS.t)}};
+
+
+/* WHY STRONG */
+const BMAG=brain('ms');
+S.mag={draw(){const B=+$('bs').value,ex=Math.tanh(HP*G*B/(2*KB*310))*1e6;
+ $('r_ex').textContent=ex.toFixed(1);$('r_snr').textContent=(B/1.5).toFixed(1)+'×';
+ render($('cMag'),BMAG,T=>sig(T,'se',4000,90,0),.09/B);
+ const rows=[['Leftover protons (M)',B/7,C.a],['Signal strength',(B/7)**2,C.c],['Picture clarity',B/7,C.b]];
+ $('magBars').innerHTML=rows.map(([n,v,c])=>`<div class="bar"><span>${n}</span><i style="width:${Math.max(.5,v*100).toFixed(1)}%;background:${c}"></i><em></em></div>`).join('')}};
+
+/* TWO CLOCKS */
+const TC={T1:600,T2:80,t:0,hold:0};
+const TCP={'White matter':[600,80],'Fluid (CSF)':[4000,2000],'Fat':[260,80],'Grey matter':[950,100]};
+$('tcPre').innerHTML=Object.keys(TCP).map((k,i)=>`<button data-v="${k}"${i?'':' class="on"'}>${k}</button>`).join('');
+seg('tcPre',v=>{[TC.T1,TC.T2]=TCP[v];TC.t=0;TC.hold=0});
+const RUN=Array.from({length:36},(_,i)=>Math.max(-6,Math.min(6,Math.tan(PI*((i+.5)/36-.5)))));
+S.clk={anim:1,draw(dt){dt=dt||0;if(TC.hold>0){TC.hold-=dt;if(TC.hold<=0)TC.t=0}else{TC.t+=dt/8;if(TC.t>=1){TC.t=1;TC.hold=1.2}}
+ const tm=4*TC.T1*TC.t**2.5,e2=Math.exp(-tm/TC.T2),e1=1-Math.exp(-tm/TC.T1);
+ $('r_tc').textContent=tm<1000?Math.round(tm)+' ms':(tm/1000).toFixed(2)+' s';$('r_t12').textContent=`T1 ${TC.T1} ms · T2 ${TC.T2} ms`;
+ const [x,w,h]=setup($('cClk'),385),K=C,r=Math.min(w*.18,72),lx=w*.25,ly=110;
+ x.strokeStyle=K.line;x.lineWidth=10;x.beginPath();x.arc(lx,ly,r,0,7);x.stroke();
+ for(const d of RUN){const a=-PI/2+d*tm/TC.T2;x.fillStyle=d>0?K.a:K.b;x.beginPath();x.arc(lx+r*Math.cos(a),ly+r*Math.sin(a),4,0,7);x.fill()}
+ arrow(x,lx,ly,lx,ly-r*.85*e2,K.c,5);
+ txt(x,'T2: runners lose step',lx,ly+r+28,K.c,'center');txt(x,'arrow = signal',lx,ly+r+44,K.mut,'center','12px Inter,sans-serif');
+ const ox=w*.62,oy=ly+r,L=Math.min(w*.3,2*r);
+ arrow(x,ox,oy,ox,oy-L*1.15,K.b,2.5);txt(x,'B₀',ox-6,oy-L*1.15+4,K.b,'right');x.strokeStyle=K.line;x.lineWidth=1;x.beginPath();x.moveTo(ox,oy);x.lineTo(ox+L*1.1,oy);x.stroke();txt(x,'sideways',ox+L*1.1,oy+16,K.mut,'right','12px Inter,sans-serif');
+ x.strokeStyle=K.c;x.setLineDash([3,3]);x.beginPath();x.moveTo(ox,oy);x.lineTo(ox+L*e2,oy);x.stroke();x.strokeStyle=K.b;x.beginPath();x.moveTo(ox,oy);x.lineTo(ox,oy-L*e1);x.stroke();x.setLineDash([]);
+ arrow(x,ox,oy,ox+L*e2,oy-L*e1,K.a,5);txt(x,'M',ox+L*e2+6,oy-L*e1-4,K.a,'left','700 15px Inter,sans-serif');
+ txt(x,'T1: M stands back up',ox+L*.5,ly+r+28,K.b,'center');
+ const T=262,H=100,Lp=40,Wd=w-Lp-10,ts=[],a=[],b=[];for(let i=0;i<=200;i++){const t=4*TC.T1*i/200;ts.push(t);a.push(Math.exp(-t/TC.T2));b.push(1-Math.exp(-t/TC.T1))}
+ const [fx,fy]=axes(x,Lp,T,Wd,H,0,4*TC.T1,0,1,K,{xl:'time since pulse (ms)',f:v=>String(Math.round(v))});line(x,ts,a,fx,fy,K.c,2.5);line(x,ts,b,fx,fy,K.b,2.5);vline(x,fx(tm),T,H,K.ink);
+ leg(x,[['T2: signal fading',K.c],['T1: M recovering',K.b]],Lp,T-4)}};
+
+/* wiring */
+document.addEventListener('input',e=>{const t=e.target;if(t.type==='range'&&SL[t.id])upd(t.id);const k=t.closest('[data-k]')?.dataset.k;if(t.id==='b0')heroRO();if(k&&S[k]&&!S[k].anim)S[k].draw(0)});
+document.addEventListener('change',e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(k&&S[k]&&!S[k].anim)S[k].draw(0)});
+const vis=new Set(),io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?vis.add(e.target.dataset.k):vis.delete(e.target.dataset.k)));
+document.querySelectorAll('[data-k]').forEach(el=>io.observe(el));
+function all(){cols();for(const k in S)S[k].draw(0)}
+function setLv(n){document.body.dataset.lv=n;document.querySelectorAll('.lvseg button').forEach(b=>b.classList.toggle('on',b.dataset.v==n));try{localStorage.setItem('mri-lv',n)}catch(e){}requestAnimationFrame(all)}
+document.querySelectorAll('.lvseg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLv(b.dataset.v)}));
+let lv0='1';try{lv0=localStorage.getItem('mri-lv')||'1'}catch(e){}
+kBase();heroRO();setLv(lv0);all();
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;for(const k of vis){const s=S[k];if(s&&s.anim)s.draw(dt)}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+let rw=innerWidth;const ro=new ResizeObserver(()=>{if(innerWidth!==rw){rw=innerWidth;all()}});ro.observe(document.body);
+new MutationObserver(all).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',all);
+document.fonts&&document.fonts.ready.then(()=>{if(KS.ph==='txt')kBase();all()});
+}
+</script>
+</body>
+</html>
